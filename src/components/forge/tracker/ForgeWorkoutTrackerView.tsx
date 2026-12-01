@@ -109,14 +109,14 @@ export const ForgeWorkoutTrackerView: React.FC = () => {
     <div className="space-y-6 animate-fade-in pb-16">
       
       {/* Month Navigation & Telemetry Header */}
-      <div className="p-6 rounded-3xl bg-[#171a22] border border-white/5 space-y-5">
+      <div className="p-4 sm:p-6 rounded-3xl bg-[#171a22] border border-white/5 space-y-4 sm:space-y-5">
         
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="space-y-1">
             <span className="text-[11px] font-mono text-orange-400 font-bold uppercase tracking-wider block">
-              FORGE MONTHLY TRACKER • 月間鍛錬記録
+              FORGE MONTHLY TRACKER <span className="hidden sm:inline">• 月間鍛錬記録</span>
             </span>
-            <h1 className="text-2xl font-display font-bold text-slate-100 flex items-center gap-3">
+            <h1 className="text-xl sm:text-2xl font-display font-bold text-slate-100 flex items-center gap-3">
               <span>{monthName}</span>
             </h1>
           </div>
@@ -131,7 +131,7 @@ export const ForgeWorkoutTrackerView: React.FC = () => {
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="px-3 text-xs font-mono font-bold text-slate-300">
+            <span className="px-2 sm:px-3 text-xs font-mono font-bold text-slate-300">
               {monthName}
             </span>
             <button
@@ -146,42 +146,42 @@ export const ForgeWorkoutTrackerView: React.FC = () => {
         </div>
 
         {/* Telemetry Metrics Bar */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 font-mono">
           
-          <div className="p-4 rounded-2xl bg-[#13151b] border border-white/5 space-y-1">
+          <div className="p-3 sm:p-4 rounded-2xl bg-[#13151b] border border-white/5 space-y-1">
             <div className="flex justify-between items-center text-[10px] text-slate-400 uppercase tracking-wider">
               <span>Consistency</span>
               <span className="text-orange-400 font-bold">{consistencyPct}%</span>
             </div>
-            <div className="text-2xl font-bold text-slate-100">
-              {totalWorkoutsThisMonth} <span className="text-xs text-slate-400 font-normal">/ {monthlyGoal} sessions</span>
+            <div className="text-lg sm:text-2xl font-bold text-slate-100">
+              {totalWorkoutsThisMonth} <span className="text-[11px] sm:text-xs text-slate-400 font-normal">/ {monthlyGoal}</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#13151b] border border-white/5 space-y-1">
+          <div className="p-3 sm:p-4 rounded-2xl bg-[#13151b] border border-white/5 space-y-1">
             <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
-              Total Volume Moved
+              Volume Moved
             </span>
-            <div className="text-2xl font-bold text-amber-400">
-              {totalVolumeThisMonth.toLocaleString()} <span className="text-xs font-normal text-slate-400">kg</span>
+            <div className="text-lg sm:text-2xl font-bold text-amber-400">
+              {totalVolumeThisMonth.toLocaleString()} <span className="text-[11px] sm:text-xs font-normal text-slate-400">kg</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#13151b] border border-white/5 space-y-1">
+          <div className="p-3 sm:p-4 rounded-2xl bg-[#13151b] border border-white/5 space-y-1">
             <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
-              Active Time Under Iron
+              Active Time
             </span>
-            <div className="text-2xl font-bold text-slate-100">
+            <div className="text-lg sm:text-2xl font-bold text-slate-100">
               {activeHours}h {activeMins}m
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#13151b] border border-white/5 space-y-1">
+          <div className="p-3 sm:p-4 rounded-2xl bg-[#13151b] border border-white/5 space-y-1">
             <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
-              Mined Iron Currency
+              Iron Mined
             </span>
-            <div className="text-2xl font-bold text-emerald-400">
-              +{totalIronThisMonth} <span className="text-xs font-normal text-slate-400">Iron</span>
+            <div className="text-lg sm:text-2xl font-bold text-emerald-400">
+              +{totalIronThisMonth} <span className="text-[11px] sm:text-xs font-normal text-slate-400">Iron</span>
             </div>
           </div>
 
@@ -190,25 +190,26 @@ export const ForgeWorkoutTrackerView: React.FC = () => {
       </div>
 
       {/* Main Interactive Grid & Day Inspector */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         
         {/* Monthly Calendar Grid (8 cols) */}
-        <div className="lg:col-span-8 p-6 rounded-3xl bg-[#171a22] border border-white/5 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-8 p-3.5 sm:p-6 rounded-3xl bg-[#171a22] border border-white/5 space-y-3 sm:space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-display font-bold text-slate-200 flex items-center gap-2">
               <Calendar className="w-4 h-4 text-orange-400" />
-              <span>Interactive Month Grid ({totalDaysInMonth} Days)</span>
+              <span>Month Grid ({totalDaysInMonth} Days)</span>
             </h2>
             <span className="text-[11px] font-mono text-slate-400">
-              Select any day to inspect details
+              Tap a day to inspect
             </span>
           </div>
 
           {/* Days Grid: 7 columns (Mon-Sun) */}
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => (
               <div key={w} className="text-center text-[10px] font-mono text-slate-400 uppercase py-1">
-                {w}
+                <span className="hidden sm:inline">{w}</span>
+                <span className="sm:hidden">{w.slice(0, 1)}</span>
               </div>
             ))}
 
@@ -220,45 +221,45 @@ export const ForgeWorkoutTrackerView: React.FC = () => {
 
               // Total volume on this day
               let dayVol = 0;
-              dayWorkouts.forEach(w => { dayVol += w.totalVolumeKg; });
-              dayCindy.forEach(c => { dayVol += c.totalReps * 20; });
+              dayWorkouts.forEach(w => { dayVol += (w.totalVolumeKg || 0); });
+              dayCindy.forEach(c => { dayVol += ((c.totalReps || 0) * 20); });
 
               return (
                 <button
                   key={dayNum}
                   type="button"
                   onClick={() => setSelectedDayNumber(dayNum)}
-                  className={`min-h-[72px] sm:min-h-[80px] p-2 rounded-2xl border transition-all text-left flex flex-col justify-between cursor-pointer ${
+                  className={`min-h-[48px] sm:min-h-[80px] p-1 sm:p-2 rounded-xl sm:rounded-2xl border transition-all text-left flex flex-col justify-between cursor-pointer overflow-hidden ${
                     isSelected
-                      ? 'bg-orange-500/10 border-orange-500/50 shadow-md ring-1 ring-orange-500/30'
+                      ? 'bg-orange-500/15 border-orange-500/50 shadow-md ring-1 ring-orange-500/30'
                       : hasTrained
                       ? 'bg-[#14161d] border-orange-500/20 hover:border-orange-500/40'
                       : 'bg-[#13151b]/60 border-white/5 hover:border-white/10 opacity-75'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
-                    <span className={`text-xs font-mono font-bold ${
+                    <span className={`text-[11px] sm:text-xs font-mono font-bold ${
                       isSelected ? 'text-orange-400' : hasTrained ? 'text-slate-200' : 'text-slate-400'
                     }`}>
                       {dayNum}
                     </span>
 
                     {hasTrained && (
-                      <span className="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_6px_rgba(249,115,22,0.6)]" />
+                      <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-orange-400 shadow-[0_0_6px_rgba(249,115,22,0.6)] shrink-0" />
                     )}
                   </div>
 
                   {hasTrained ? (
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] font-mono font-bold text-orange-400 truncate block">
+                    <div className="space-y-0.5 min-w-0">
+                      <span className="hidden sm:block text-[10px] font-mono font-bold text-orange-400 truncate">
                         {dayWorkouts[0]?.name.split(' ')[0] || (dayCindy.length > 0 ? 'Cindy' : 'Workout')}
                       </span>
-                      <span className="text-[9px] font-mono text-slate-400 block truncate">
-                        {dayVol.toLocaleString()}kg
+                      <span className="text-[9px] font-mono text-amber-400/90 sm:text-slate-400 block truncate">
+                        {dayVol > 0 ? `${dayVol >= 1000 ? `${(dayVol / 1000).toFixed(1)}t` : `${dayVol}kg`}` : 'Done'}
                       </span>
                     </div>
                   ) : (
-                    <span className="text-[10px] font-mono text-slate-400 block">
+                    <span className="hidden sm:block text-[10px] font-mono text-slate-400">
                       Rest
                     </span>
                   )}
@@ -280,7 +281,7 @@ export const ForgeWorkoutTrackerView: React.FC = () => {
         </div>
 
         {/* Selected Day Inspector Panel (4 cols) */}
-        <div className="lg:col-span-4 p-6 rounded-3xl bg-[#171a22] border border-white/5 space-y-5 flex flex-col justify-between">
+        <div className="lg:col-span-4 p-4 sm:p-6 rounded-3xl bg-[#171a22] border border-white/5 space-y-5 flex flex-col justify-between">
           <div className="space-y-4">
             
             <div className="space-y-1">

@@ -68,7 +68,7 @@ export const JournalExpenseSection: React.FC = () => {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       
       {/* 1. Daily Journal & Mood Section */}
-      <div className="rounded-3xl glass-card p-6 border border-slate-200 dark:border-white/5 space-y-4 relative overflow-hidden">
+      <div className="rounded-3xl glass-card p-4 sm:p-6 border border-slate-200 dark:border-white/5 space-y-4 relative overflow-hidden">
         {/* Background Japanese Watermark with Ambient Glow */}
         <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
           <div className="absolute -right-4 -bottom-6 text-9xl font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
@@ -163,7 +163,7 @@ export const JournalExpenseSection: React.FC = () => {
       </div>
 
       {/* 2. Expense & Savings Tracker */}
-      <div className="rounded-3xl glass-card p-6 border border-slate-200 dark:border-white/5 space-y-4 relative overflow-hidden">
+      <div className="rounded-3xl glass-card p-4 sm:p-6 border border-slate-200 dark:border-white/5 space-y-4 relative overflow-hidden">
         {/* Background Japanese Watermark with Ambient Glow */}
         <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
           <div className="absolute -right-4 -bottom-6 text-9xl font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
@@ -215,10 +215,10 @@ export const JournalExpenseSection: React.FC = () => {
         </div>
 
         {/* Daily Entry Form */}
-        <form onSubmit={handleSaveFinances} className="grid grid-cols-2 gap-3 pt-1">
+        <form onSubmit={handleSaveFinances} className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div>
             <label className="block text-[11px] font-mono text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1 font-bold">
-              Spent Today ($) • 本日の支出
+              Spent Today ($) <span className="hidden sm:inline">• 本日の支出</span>
             </label>
             <input
               type="number"
@@ -232,7 +232,7 @@ export const JournalExpenseSection: React.FC = () => {
 
           <div>
             <label className="block text-[11px] font-mono text-slate-700 dark:text-slate-400 uppercase tracking-wider mb-1 font-bold">
-              Savings Deposited ($) • 本日の貯金
+              Savings Deposited ($) <span className="hidden sm:inline">• 本日の貯金</span>
             </label>
             <input
               type="number"
@@ -244,16 +244,16 @@ export const JournalExpenseSection: React.FC = () => {
             />
           </div>
 
-          <div className="col-span-2 flex items-center justify-between pt-1">
+          <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pt-1">
             <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
-              Month Total Outflow • 支出総額: <strong className="text-slate-900 dark:text-white">${monthlySpent.toFixed(2)}</strong>
+              Month Outflow: <strong className="text-slate-900 dark:text-white">${monthlySpent.toFixed(2)}</strong>
             </span>
             <button
               type="submit"
               className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 dark:border dark:border-emerald-500/40 dark:text-emerald-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
             >
               <Check className="w-3.5 h-3.5" />
-              <span>Update Ledger • 更新</span>
+              <span>Update Ledger</span>
             </button>
           </div>
         </form>

@@ -45,7 +45,7 @@ export const CompletionsChart: React.FC = () => {
   const areaD = `${pathD} L ${points[points.length - 1].x} ${chartHeight - paddingY} L ${points[0].x} ${chartHeight - paddingY} Z`;
 
   return (
-    <div className="rounded-3xl glass-card p-6 border border-white/5 space-y-4 relative overflow-hidden">
+    <div className="rounded-3xl glass-card p-4 sm:p-6 border border-white/5 space-y-4 relative overflow-hidden">
       {/* Background Anime Kanwa / Translucent Japanese Watermark with Ambient Glow */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
         <div className="absolute -right-4 -bottom-6 text-9xl font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
@@ -61,8 +61,9 @@ export const CompletionsChart: React.FC = () => {
             <TrendingUp className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-display font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              14-Day Completion History • 軌跡
+            <h2 className="text-sm sm:text-base font-display font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
+              <span>14-Day Completion History</span>
+              <span className="hidden sm:inline text-xs font-normal text-slate-400">• 軌跡</span>
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Track your daily consistency over the past 2 weeks

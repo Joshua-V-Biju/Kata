@@ -282,18 +282,18 @@ export const MuscleMapView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Anatomical Silhouette Card (7 cols) */}
-        <div className="lg:col-span-7 forge-card p-6 rounded-3xl border border-white/10 space-y-6 flex flex-col items-center justify-between">
+        <div className="lg:col-span-7 forge-card p-4 sm:p-6 rounded-3xl border border-white/10 space-y-5 sm:space-y-6 flex flex-col items-center justify-between">
           
           {/* View Switcher: Front vs Back */}
-          <div className="w-full flex items-center justify-between">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">
-              {activeView === 'front' ? 'Anterior Silhouette (Front)' : 'Posterior Silhouette (Back)'}
+              {activeView === 'front' ? 'Anterior (Front)' : 'Posterior (Back)'}
             </span>
             <div className="flex items-center p-1 rounded-xl bg-black/60 border border-white/10">
               <button
                 type="button"
                 onClick={() => setActiveView('front')}
-                className={`px-4 py-1.5 rounded-lg text-xs font-display font-bold transition-all ${
+                className={`px-3 sm:px-4 py-1.5 rounded-lg text-xs font-display font-bold transition-all ${
                   activeView === 'front'
                     ? 'bg-gradient-to-r from-orange-600 to-amber-500 text-slate-950 shadow'
                     : 'text-slate-400 hover:text-white'
@@ -304,7 +304,7 @@ export const MuscleMapView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveView('back')}
-                className={`px-4 py-1.5 rounded-lg text-xs font-display font-bold transition-all ${
+                className={`px-3 sm:px-4 py-1.5 rounded-lg text-xs font-display font-bold transition-all ${
                   activeView === 'back'
                     ? 'bg-gradient-to-r from-orange-600 to-amber-500 text-slate-950 shadow'
                     : 'text-slate-400 hover:text-white'

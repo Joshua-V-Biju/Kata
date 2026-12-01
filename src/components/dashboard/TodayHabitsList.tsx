@@ -74,8 +74,15 @@ export const TodayHabitsList: React.FC<TodayHabitsListProps> = ({
       {/* Section Header & Filters */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-display font-extrabold text-white flex items-center gap-2">
-            {selectedDate === todayStr ? "Today's Habits • 今日の習慣" : `Habits for ${formatDateDisplay(selectedDate)}`}
+          <h2 className="text-lg sm:text-xl font-display font-extrabold text-white flex items-center gap-2">
+            {selectedDate === todayStr ? (
+              <>
+                <span>Today's Habits</span>
+                <span className="hidden sm:inline text-sm font-normal text-slate-400">• 今日の習慣</span>
+              </>
+            ) : (
+              `Habits for ${formatDateDisplay(selectedDate)}`
+            )}
           </h2>
           <p className="text-xs text-slate-400">
             {selectedDate === todayStr
@@ -84,14 +91,14 @@ export const TodayHabitsList: React.FC<TodayHabitsListProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-w-full">
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900/60 border border-white/5 overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900/60 border border-white/5 overflow-x-auto max-w-full scrollbar-none">
             {categories.map(cat => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
                   selectedCategory === cat
                     ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
                     : 'text-slate-400 hover:text-slate-200'
@@ -102,14 +109,24 @@ export const TodayHabitsList: React.FC<TodayHabitsListProps> = ({
             ))}
           </div>
 
-          {/* Add Habit Quick Button */}
-          <button
-            onClick={onOpenHabitForm}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-semibold transition-all hover:scale-105 active:scale-95"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>New Habit</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onOpenHabitManager}
+              className="md:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-semibold transition"
+            >
+              <Filter className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Manage</span>
+            </button>
+
+            {/* Add Habit Quick Button */}
+            <button
+              onClick={onOpenHabitForm}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-semibold transition-all hover:scale-105 active:scale-95 shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Habit</span>
+            </button>
+          </div>
         </div>
       </div>
 

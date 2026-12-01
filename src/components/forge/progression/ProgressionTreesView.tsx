@@ -164,11 +164,11 @@ export const ProgressionTreesView: React.FC = () => {
 
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1.5 flex-1">
-                    <div className="flex items-center gap-2.5">
-                      <span className="px-2 py-0.5 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-400 font-mono text-xs font-bold">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-400 font-mono text-xs font-bold shrink-0">
                         Tier {node.level} • {node.badgeKanji}
                       </span>
-                      <h3 className="text-lg font-display font-black text-white">
+                      <h3 className="text-base sm:text-lg font-display font-black text-white">
                         {node.name}
                       </h3>
                       {isMastered && (

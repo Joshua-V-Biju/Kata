@@ -39,11 +39,11 @@ export const WorkoutSetRow: React.FC<Props> = ({ exerciseId, set }) => {
           : 'bg-black/30 border-white/5 hover:border-white/10'
       }`}
     >
-      <div className="p-2 sm:p-2.5 flex items-center justify-between gap-2 text-xs">
+      <div className="p-1.5 sm:p-2.5 flex items-center justify-between gap-1 sm:gap-2 text-xs">
         
         {/* Set Number & Type */}
-        <div className="flex items-center gap-1.5 min-w-[55px]">
-          <span className="font-mono font-bold text-slate-400 w-4 text-center">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 sm:min-w-[55px]">
+          <span className="font-mono font-bold text-slate-400 w-3.5 sm:w-4 text-center">
             {set.setNumber}
           </span>
           <button
@@ -57,7 +57,7 @@ export const WorkoutSetRow: React.FC<Props> = ({ exerciseId, set }) => {
         </div>
 
         {/* Reps */}
-        <div className="flex items-center gap-1 min-w-[85px]">
+        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 sm:min-w-[85px]">
           <button
             type="button"
             onClick={() => updateSet(exerciseId, set.id, { reps: Math.max(1, set.reps - 1) })}
@@ -73,7 +73,7 @@ export const WorkoutSetRow: React.FC<Props> = ({ exerciseId, set }) => {
               const val = parseInt(e.target.value, 10);
               if (!isNaN(val)) updateSet(exerciseId, set.id, { reps: val });
             }}
-            className="w-10 text-center font-mono font-bold text-white bg-black/40 rounded py-1 border border-white/5 focus:outline-none focus:border-orange-500"
+            className="w-8 sm:w-10 text-center font-mono font-bold text-white bg-black/40 rounded py-1 border border-white/5 focus:outline-none focus:border-orange-500"
           />
           <button
             type="button"
@@ -82,11 +82,11 @@ export const WorkoutSetRow: React.FC<Props> = ({ exerciseId, set }) => {
           >
             +
           </button>
-          <span className="text-[10px] text-slate-500 font-mono">reps</span>
+          <span className="hidden xs:inline sm:inline text-[10px] text-slate-500 font-mono">r</span>
         </div>
 
         {/* Added Load / Weight (kg or backpack) */}
-        <div className="flex items-center gap-1 min-w-[75px]">
+        <div className="flex items-center gap-1 shrink-0 sm:min-w-[75px]">
           <input
             type="number"
             min="0"
@@ -96,7 +96,7 @@ export const WorkoutSetRow: React.FC<Props> = ({ exerciseId, set }) => {
               const val = parseFloat(e.target.value);
               if (!isNaN(val)) updateSet(exerciseId, set.id, { weightKg: val });
             }}
-            className="w-12 text-center font-mono font-bold text-white bg-black/40 rounded py-1 border border-white/5 focus:outline-none focus:border-orange-500"
+            className="w-10 sm:w-12 text-center font-mono font-bold text-white bg-black/40 rounded py-1 border border-white/5 focus:outline-none focus:border-orange-500"
           />
           <span className="text-[10px] text-slate-500 font-mono">kg</span>
         </div>
@@ -105,16 +105,16 @@ export const WorkoutSetRow: React.FC<Props> = ({ exerciseId, set }) => {
         <button
           type="button"
           onClick={() => setShowDetails(!showDetails)}
-          className="hidden sm:flex items-center gap-1 px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 text-[11px] font-mono transition"
+          className="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 text-[10px] sm:text-[11px] font-mono transition shrink-0"
           title="Adjust Tempo & RPE"
         >
-          <span>{set.tempo === 'Standard' ? 'Tempo' : set.tempo}</span>
+          <span className="hidden sm:inline">{set.tempo === 'Standard' ? 'Tempo' : set.tempo}</span>
           <span className="text-orange-400">@{set.rpe}</span>
           <ChevronDown className="w-3 h-3" />
         </button>
 
         {/* Actions: Complete Checkmark & Delete */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => completeSet(exerciseId, set.id)}

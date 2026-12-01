@@ -76,7 +76,7 @@ export const YearHeatmap: React.FC = () => {
   const activeDaysCount = Object.values(dayLogs).filter(l => l.completedHabitIds.length > 0).length;
 
   return (
-    <div className="rounded-3xl glass-card p-6 border border-slate-200 dark:border-white/5 space-y-4 relative overflow-hidden">
+    <div className="rounded-3xl glass-card p-4 sm:p-6 border border-slate-200 dark:border-white/5 space-y-4 relative overflow-hidden">
       {/* Anime Background Watermark with Ambient Glow */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
         <div className="absolute -right-4 -bottom-6 text-8xl font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
@@ -102,7 +102,7 @@ export const YearHeatmap: React.FC = () => {
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400">
           <div className="flex items-center gap-1 mr-1">
             <div className="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-900 border border-slate-300 dark:border-white/10" title="0 completions (None)" />
             <span className="text-[10px] text-slate-500 font-mono">0</span>
@@ -140,6 +140,7 @@ export const YearHeatmap: React.FC = () => {
                     key={day.date}
                     onMouseEnter={() => setHoveredDay({ date: day.date, count: day.count })}
                     onMouseLeave={() => setHoveredDay(null)}
+                    onClick={() => setHoveredDay({ date: day.date, count: day.count })}
                     className={`w-3 h-3 rounded-sm transition-all duration-150 cursor-pointer hover:scale-125 hover:z-10 ${getCellColor(
                       day.level
                     )}`}

@@ -94,12 +94,12 @@ export const ExerciseLoggerCard: React.FC<Props> = ({ loggedExercise }) => {
       )}
 
       {/* Sets Column Header */}
-      <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 px-2">
-        <span className="w-12">SET</span>
-        <span className="min-w-[85px] text-center">REPS</span>
-        <span className="min-w-[75px] text-center">LOAD</span>
-        <span className="hidden sm:inline w-20 text-center">TEMPO</span>
-        <span className="w-16 text-right">DONE</span>
+      <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-slate-400 px-1.5 sm:px-2">
+        <span className="w-10 sm:w-12">SET</span>
+        <span className="sm:min-w-[85px] text-center">REPS</span>
+        <span className="sm:min-w-[75px] text-center">LOAD</span>
+        <span className="sm:w-20 text-center">RPE</span>
+        <span className="w-14 sm:w-16 text-right">DONE</span>
       </div>
 
       {/* Set Rows */}

@@ -9,13 +9,13 @@ interface NavigationProps {
 }
 
 export const Navigation: React.FC<NavigationProps> = ({ activeTab, onTabChange }) => {
-  const tabs: { key: TabKey; label: string; kanji: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { key: 'dashboard', label: 'Dashboard', kanji: '司令部', icon: LayoutDashboard },
-    { key: 'monthly', label: 'Monthly Tracker', kanji: '月間', icon: Calendar },
-    { key: 'planner', label: 'Weekly Planner', kanji: '週間', icon: Clock },
-    { key: 'insights', label: 'Insights', kanji: '洞察', icon: BarChart3 },
-    { key: 'badges', label: 'Hall of Badges', kanji: '勲章', icon: Trophy },
-    { key: 'journal', label: 'Journal & Ledger', kanji: '日誌', icon: BookOpen },
+  const tabs: { key: TabKey; label: string; mobileLabel: string; kanji: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { key: 'dashboard', label: 'Dashboard', mobileLabel: 'Home', kanji: '司令部', icon: LayoutDashboard },
+    { key: 'monthly', label: 'Monthly Tracker', mobileLabel: 'Monthly', kanji: '月間', icon: Calendar },
+    { key: 'planner', label: 'Weekly Planner', mobileLabel: 'Planner', kanji: '週間', icon: Clock },
+    { key: 'insights', label: 'Insights', mobileLabel: 'Insights', kanji: '洞察', icon: BarChart3 },
+    { key: 'badges', label: 'Hall of Badges', mobileLabel: 'Badges', kanji: '勲章', icon: Trophy },
+    { key: 'journal', label: 'Journal & Ledger', mobileLabel: 'Journal', kanji: '日誌', icon: BookOpen },
   ];
 
   return (
@@ -49,7 +49,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, onTabChange }
       </nav>
 
       {/* Mobile Bottom Glass Navigation Bar */}
-      <nav aria-label="Mobile Navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-slate-200/80 dark:border-white/10 px-2 py-1.5 flex items-center justify-around shadow-2xl">
+      <nav aria-label="Mobile Navigation" className="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-slate-200/80 dark:border-white/10 px-1 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] grid grid-cols-6 gap-0.5 shadow-2xl">
         {tabs.map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.key;
@@ -57,16 +57,17 @@ export const Navigation: React.FC<NavigationProps> = ({ activeTab, onTabChange }
           return (
             <button
               key={tab.key}
+              type="button"
               onClick={() => onTabChange(tab.key)}
-              className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-all ${
-                isActive ? 'text-cyan-700 dark:text-cyan-400 scale-105 font-bold' : 'text-slate-500 dark:text-slate-400'
+              className={`flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition-all min-w-0 ${
+                isActive ? 'text-cyan-700 dark:text-cyan-400 font-bold' : 'text-slate-500 dark:text-slate-400'
               }`}
             >
-              <div className={`p-1 rounded-lg ${isActive ? 'bg-cyan-500/15' : ''}`}>
-                <Icon className="w-5 h-5" />
+              <div className={`p-1 rounded-lg transition-colors ${isActive ? 'bg-cyan-500/15' : ''}`}>
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <span className="text-[10px] font-display font-medium mt-0.5">
-                {tab.kanji}
+              <span className="text-[10px] leading-tight font-display font-semibold mt-0.5 truncate max-w-full">
+                {tab.mobileLabel}
               </span>
             </button>
           );

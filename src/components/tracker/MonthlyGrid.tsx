@@ -169,7 +169,7 @@ export const MonthlyGrid: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Container Card with Anime Glass & Dark Charcoal Styling */}
-      <div className="rounded-3xl glass-card border border-white/10 p-5 md:p-7 shadow-2xl overflow-hidden space-y-6 relative">
+      <div className="rounded-3xl glass-card border border-white/10 p-3.5 sm:p-5 md:p-7 shadow-2xl overflow-hidden space-y-5 sm:space-y-6 relative">
         {/* Background Japanese Watermark with Ambient Glow */}
         <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
           <div className="absolute -right-6 -bottom-8 text-[130px] font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
@@ -182,10 +182,10 @@ export const MonthlyGrid: React.FC = () => {
         {/* ==================================================================== */}
         {/* TOP SECTION: Month Meta & Top Glowing Wave Chart & Performance Score */}
         {/* ==================================================================== */}
-        <div className="flex flex-col lg:flex-row items-stretch justify-between gap-6 pb-4 border-b border-white/10">
+        <div className="flex flex-col lg:flex-row items-stretch justify-between gap-5 sm:gap-6 pb-4 border-b border-white/10">
           
           {/* Left: Month Information & Navigation */}
-          <div className="shrink-0 space-y-2 min-w-[210px]">
+          <div className="shrink-0 space-y-2 w-full lg:w-auto lg:min-w-[210px]">
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono uppercase text-slate-500 dark:text-slate-400 font-bold">Month:</span>
               <span className="text-xl font-display font-black text-slate-900 dark:text-white">{monthName}</span>
@@ -235,10 +235,10 @@ export const MonthlyGrid: React.FC = () => {
           </div>
 
           {/* Middle: The Glowing Teal Wave Chart from Excel */}
-          <div className="flex-1 relative overflow-x-auto min-w-[320px]">
+          <div className="flex-1 w-full min-w-0 relative overflow-x-auto">
             <svg
               viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-              className="w-full h-28 overflow-visible"
+              className="w-full min-w-[560px] lg:min-w-0 h-24 sm:h-28 overflow-visible"
             >
               <defs>
                 <linearGradient id="waveGlowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -334,18 +334,22 @@ export const MonthlyGrid: React.FC = () => {
         {/* ==================================================================== */}
         {/* MIDDLE SECTION: Habits x Days Matrix with Custom Dotted Cells & 'x'   */}
         {/* ==================================================================== */}
+        <div className="flex items-center justify-between sm:hidden text-[11px] font-mono text-cyan-600 dark:text-cyan-400 px-1">
+          <span>Tap squares to toggle habits</span>
+          <span>Swipe table ↔</span>
+        </div>
         <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0d121c]/95 shadow-inner">
-          <table className="w-full border-collapse text-left select-none table-fixed min-w-[1100px]">
+          <table className="w-full border-collapse text-left select-none table-fixed min-w-[960px] sm:min-w-[1100px]">
             <thead>
               <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-900/95 text-[11px] font-mono">
                 {/* Habit name header - Fixed width */}
-                <th className="sticky left-0 z-30 bg-slate-100 dark:bg-[#0e1320] p-3 w-52 min-w-[210px] max-w-[210px] uppercase tracking-wider text-slate-800 dark:text-slate-300 border-r-2 border-slate-200 dark:border-white/10 shadow-[2px_0_8px_rgba(0,0,0,0.06)] dark:shadow-[2px_0_8px_rgba(0,0,0,0.5)] font-bold">
-                  HABIT • 習慣
+                <th className="sticky left-0 z-30 bg-slate-100 dark:bg-[#0e1320] p-2 sm:p-3 w-32 min-w-[128px] max-w-[128px] sm:w-52 sm:min-w-[210px] sm:max-w-[210px] uppercase tracking-wider text-slate-800 dark:text-slate-300 border-r-2 border-slate-200 dark:border-white/10 shadow-[2px_0_8px_rgba(0,0,0,0.06)] dark:shadow-[2px_0_8px_rgba(0,0,0,0.5)] font-bold">
+                  HABIT <span className="hidden sm:inline">• 習慣</span>
                 </th>
 
                 {/* Goal header - Click to edit target */}
-                <th className="p-3 text-center w-20 min-w-[75px] max-w-[75px] uppercase tracking-wider text-cyan-800 dark:text-cyan-300 border-r border-slate-200 dark:border-white/10 font-bold" title="Click any goal number to edit target without arrow spinners">
-                  GOAL • 目標 ✎
+                <th className="p-2 sm:p-3 text-center w-16 min-w-[64px] max-w-[64px] sm:w-20 sm:min-w-[75px] sm:max-w-[75px] uppercase tracking-wider text-cyan-800 dark:text-cyan-300 border-r border-slate-200 dark:border-white/10 font-bold" title="Click any goal number to edit target without arrow spinners">
+                  GOAL <span className="hidden sm:inline">• 目標</span> ✎
                 </th>
 
                 {/* Days 1 to 31 Header */}
@@ -393,20 +397,20 @@ export const MonthlyGrid: React.FC = () => {
                 return (
                   <tr key={habit.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors group">
                     {/* Fixed Habit Column - Strictly pinned to left */}
-                    <td className="sticky left-0 z-20 bg-white dark:bg-[#0e1320] p-2.5 w-52 min-w-[210px] max-w-[210px] border-r-2 border-slate-200 dark:border-white/10 shadow-[2px_0_8px_rgba(0,0,0,0.04)] dark:shadow-[2px_0_8px_rgba(0,0,0,0.5)]">
-                      <div className="flex items-center gap-2.5 overflow-hidden">
+                    <td className="sticky left-0 z-20 bg-white dark:bg-[#0e1320] p-2 sm:p-2.5 w-32 min-w-[128px] max-w-[128px] sm:w-52 sm:min-w-[210px] sm:max-w-[210px] border-r-2 border-slate-200 dark:border-white/10 shadow-[2px_0_8px_rgba(0,0,0,0.04)] dark:shadow-[2px_0_8px_rgba(0,0,0,0.5)]">
+                      <div className="flex items-center gap-1.5 sm:gap-2.5 overflow-hidden">
                         <div
-                          className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm"
+                          className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0 shadow-sm"
                           style={{ backgroundColor: habit.color }}
                         />
-                        <span className="font-display font-semibold text-slate-900 dark:text-slate-200 group-hover:text-cyan-700 dark:group-hover:text-white transition-colors truncate text-xs" title={habit.name}>
+                        <span className="font-display font-semibold text-slate-900 dark:text-slate-200 group-hover:text-cyan-700 dark:group-hover:text-white transition-colors truncate text-[11px] sm:text-xs" title={habit.name}>
                           {habit.name}
                         </span>
                       </div>
                     </td>
 
                     {/* Goal Column - Clean click-to-edit badge WITHOUT any up/down arrows! */}
-                    <td className="p-1.5 text-center w-20 min-w-[75px] max-w-[75px] border-r border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/30">
+                    <td className="p-1 sm:p-1.5 text-center w-16 min-w-[64px] max-w-[64px] sm:w-20 sm:min-w-[75px] sm:max-w-[75px] border-r border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900/30">
                       <button
                         type="button"
                         onClick={() => handleOpenGoalEditor(habit)}
@@ -474,20 +478,20 @@ export const MonthlyGrid: React.FC = () => {
 
               {/* Exact Amount Spent Row Aligned Directly into Table Matrix */}
               <tr className="border-t-2 border-slate-200 dark:border-white/10 bg-amber-50/40 dark:bg-slate-950 text-xs">
-                <td className="sticky left-0 z-20 bg-amber-50 dark:bg-[#090d14] p-2.5 w-52 min-w-[210px] max-w-[210px] border-r-2 border-slate-200 dark:border-white/10 shadow-[2px_0_8px_rgba(0,0,0,0.04)] dark:shadow-[2px_0_8px_rgba(0,0,0,0.5)] font-display font-bold text-slate-900 dark:text-slate-200">
-                  <div className="flex items-center justify-between text-amber-800 dark:text-amber-400">
-                    <div className="flex items-center gap-2">
-                      <DollarSign className="w-3.5 h-3.5" />
-                      <span>Amount Spent ($) • 支出</span>
+                <td className="sticky left-0 z-20 bg-amber-50 dark:bg-[#090d14] p-2 sm:p-2.5 w-32 min-w-[128px] max-w-[128px] sm:w-52 sm:min-w-[210px] sm:max-w-[210px] border-r-2 border-slate-200 dark:border-white/10 shadow-[2px_0_8px_rgba(0,0,0,0.04)] dark:shadow-[2px_0_8px_rgba(0,0,0,0.5)] font-display font-bold text-slate-900 dark:text-slate-200">
+                  <div className="flex items-center justify-between text-amber-800 dark:text-amber-400 gap-1 overflow-hidden">
+                    <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+                      <DollarSign className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate text-[11px] sm:text-xs">Spent ($) <span className="hidden sm:inline">• 支出</span></span>
                     </div>
-                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 font-normal">
+                    <span className="hidden sm:inline text-[10px] font-mono text-slate-500 dark:text-slate-400 font-normal shrink-0">
                       Click to type • 入力
                     </span>
                   </div>
                 </td>
 
-                <td className="p-2 text-center font-mono text-[10px] text-amber-800 dark:text-amber-300 border-r border-slate-200 dark:border-white/10 font-bold" title="Click any day cell to type money spent">
-                  Daily • 日別 ✎
+                <td className="p-1.5 sm:p-2 text-center font-mono text-[10px] text-amber-800 dark:text-amber-300 border-r border-slate-200 dark:border-white/10 font-bold" title="Click any day cell to type money spent">
+                  Daily <span className="hidden sm:inline">• 日別</span> ✎
                 </td>
 
                 {/* Day-by-Day Spent Values aligned under each day */}
@@ -580,7 +584,7 @@ export const MonthlyGrid: React.FC = () => {
         {/* ==================================================================== */}
         {/* THREE RINGS SECTION (Matching Excel Bottom Section)                  */}
         {/* ==================================================================== */}
-        <div className="p-6 rounded-2xl bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 flex flex-col md:flex-row items-center justify-around gap-6">
+        <div className="p-4 sm:p-6 rounded-2xl bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 flex flex-col md:flex-row items-center justify-around gap-5 sm:gap-6">
           
           {/* Ring 1: Monthly Progress */}
           <div className="flex flex-col items-center text-center">

@@ -48,7 +48,7 @@ export const WorkoutDetailModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-2xl rounded-3xl bg-[#0f1118] border-2 border-orange-500/30 shadow-[0_0_50px_rgba(255,102,0,0.2)] p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto scrollbar-none my-auto">
+      <div className="relative w-full max-w-2xl rounded-3xl bg-[#0f1118] border-2 border-orange-500/30 shadow-[0_0_50px_rgba(255,102,0,0.2)] p-4 sm:p-8 space-y-5 sm:space-y-6 max-h-[90vh] overflow-y-auto scrollbar-none my-auto">
         
         {/* Header */}
         <div className="flex items-start justify-between gap-4">
@@ -139,32 +139,34 @@ export const WorkoutDetailModal: React.FC<Props> = ({
                 </div>
 
                 {/* Sets Table */}
-                <div className="rounded-xl bg-black/40 border border-white/5 overflow-hidden text-xs font-mono">
-                  <div className="grid grid-cols-5 p-2 bg-slate-900/50 text-[10px] text-slate-500 uppercase tracking-wider text-center font-bold">
-                    <span>Set</span>
-                    <span>Type</span>
-                    <span>Reps</span>
-                    <span>Weight</span>
-                    <span>Tempo / RPE</span>
-                  </div>
+                <div className="rounded-xl bg-black/40 border border-white/5 overflow-x-auto text-xs font-mono">
+                  <div className="min-w-[380px]">
+                    <div className="grid grid-cols-5 p-2 bg-slate-900/50 text-[10px] text-slate-500 uppercase tracking-wider text-center font-bold">
+                      <span>Set</span>
+                      <span>Type</span>
+                      <span>Reps</span>
+                      <span>Weight</span>
+                      <span>Tempo / RPE</span>
+                    </div>
 
-                  <div className="divide-y divide-white/5">
-                    {ex.sets.map((s, sIdx) => (
-                      <div
-                        key={s.id || sIdx}
-                        className={`grid grid-cols-5 p-2 text-center items-center ${
-                          s.completed ? 'text-slate-200' : 'text-slate-500 opacity-60'
-                        }`}
-                      >
-                        <span className="font-bold text-orange-400">#{s.setNumber || sIdx + 1}</span>
-                        <span className="capitalize text-[11px] text-slate-400">{s.type}</span>
-                        <span className="font-bold text-white">{s.reps} reps</span>
-                        <span>{s.weightKg > 0 ? `${s.weightKg} kg` : 'Bodyweight'}</span>
-                        <span className="text-[11px] text-amber-300">
-                          {s.tempo || 'Standard'} {s.rpe ? `• RPE ${s.rpe}` : ''}
-                        </span>
-                      </div>
-                    ))}
+                    <div className="divide-y divide-white/5">
+                      {ex.sets.map((s, sIdx) => (
+                        <div
+                          key={s.id || sIdx}
+                          className={`grid grid-cols-5 p-2 text-center items-center ${
+                            s.completed ? 'text-slate-200' : 'text-slate-500 opacity-60'
+                          }`}
+                        >
+                          <span className="font-bold text-orange-400">#{s.setNumber || sIdx + 1}</span>
+                          <span className="capitalize text-[11px] text-slate-400">{s.type}</span>
+                          <span className="font-bold text-white">{s.reps} reps</span>
+                          <span>{s.weightKg > 0 ? `${s.weightKg} kg` : 'BW'}</span>
+                          <span className="text-[11px] text-amber-300">
+                            {s.tempo || 'Std'} {s.rpe ? `• @${s.rpe}` : ''}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>

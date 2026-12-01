@@ -262,12 +262,12 @@ export const WorkoutLoggerView: React.FC<Props> = ({ onOpenArmory, onNavigateToT
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {onNavigateToTracker && (
             <button
               type="button"
               onClick={onNavigateToTracker}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-orange-300 border border-white/5 text-xs font-display font-bold transition cursor-pointer shrink-0"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-orange-300 border border-white/5 text-xs font-display font-bold transition cursor-pointer shrink-0"
               title="Open full workout history calendar"
             >
               <Calendar className="w-3.5 h-3.5 text-orange-400" />
@@ -278,7 +278,7 @@ export const WorkoutLoggerView: React.FC<Props> = ({ onOpenArmory, onNavigateToT
           <button
             type="button"
             onClick={() => startWorkout(undefined, 'Freestyle Forge Session')}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-orange-600/90 hover:bg-orange-500 text-slate-950 font-display font-bold text-xs uppercase tracking-wider transition cursor-pointer shadow-sm shrink-0"
+            className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-orange-600/90 hover:bg-orange-500 text-slate-950 font-display font-bold text-xs uppercase tracking-wider transition cursor-pointer shadow-sm shrink-0"
           >
             <Play className="w-3.5 h-3.5 fill-slate-950" />
             <span>Freestyle Session</span>

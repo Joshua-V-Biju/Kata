@@ -199,7 +199,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen relative flex flex-col transition-colors duration-300 ${
+      className={`min-h-screen relative flex flex-col overflow-x-hidden transition-colors duration-300 ${
         settings.theme === 'light' && currentMode !== 'forge'
           ? 'light bg-[#f4f6fb] text-slate-800'
           : 'dark bg-[#0f1219] text-slate-200'
@@ -242,7 +242,7 @@ export const App: React.FC = () => {
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 relative z-10 pb-24 md:pb-12">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 relative z-10 pb-8 md:pb-12">
         
         {/* ================================================================= */}
         {/* KATA MODE SCREENS                                                 */}
@@ -349,7 +349,7 @@ export const App: React.FC = () => {
       </main>
 
       {/* Global Footer Copyright */}
-      <footer className="relative z-10 py-6 pb-28 md:pb-8 text-center text-xs font-mono tracking-wider select-none text-slate-500 dark:text-slate-400">
+      <footer className="relative z-10 py-4 md:py-6 text-center text-xs font-mono tracking-wider select-none text-slate-500 dark:text-slate-400">
         <p className="flex items-center justify-center gap-1.5">
           <span>&copy;</span>
           <span className="font-semibold text-slate-700 dark:text-slate-300">jvbstudios</span>
@@ -400,7 +400,9 @@ export const App: React.FC = () => {
       />
 
       {/* Minimal Footer */}
-      <footer className="text-center py-6 text-xs text-slate-500 font-mono relative z-10 border-t border-white/5">
+      <footer className={`text-center px-4 py-5 text-[11px] sm:text-xs text-slate-500 font-mono relative z-10 border-t border-white/5 ${
+        currentMode === 'kata' ? 'pb-24 md:pb-6' : 'pb-8 md:pb-6'
+      }`}>
         <span>
           {currentMode === 'kata'
             ? 'Kata • 習慣 | Anime Disciplinary Command Center'

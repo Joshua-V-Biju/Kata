@@ -240,7 +240,7 @@ export const CindyWorkoutView: React.FC = () => {
     <div className="space-y-6 animate-fade-in pb-16">
       
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#171a22] p-6 sm:p-8 border border-white/5 space-y-4">
+      <div className="relative overflow-hidden rounded-3xl bg-[#171a22] p-4 sm:p-8 border border-white/5 space-y-4">
         <div className="absolute -right-6 -bottom-8 text-9xl font-display font-black text-orange-500/[0.03] select-none pointer-events-none">
           極限
         </div>
@@ -306,7 +306,7 @@ export const CindyWorkoutView: React.FC = () => {
       {/* ------------------------------------------------------------------ */}
       {/* LIVE 20-MIN AMRAP CHAMBER                                          */}
       {/* ------------------------------------------------------------------ */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#171a22] border border-white/5 space-y-6">
+      <div className="p-4 sm:p-8 rounded-3xl bg-[#171a22] border border-white/5 space-y-6">
         
         {/* Top Control Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-5">
@@ -374,11 +374,11 @@ export const CindyWorkoutView: React.FC = () => {
           {/* Round Completed Box (7 cols) */}
           <div className="md:col-span-7 space-y-4">
             
-            <div className="p-6 rounded-3xl bg-[#13151b] border border-white/5 text-center space-y-3">
+            <div className="p-4 sm:p-6 rounded-3xl bg-[#13151b] border border-white/5 text-center space-y-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 block">
                 COMPLETED ROUNDS
               </span>
-              <div className="text-6xl font-mono font-bold text-slate-100">
+              <div className="text-5xl sm:text-6xl font-mono font-bold text-slate-100">
                 {completedRounds}
               </div>
               <span className="text-xs font-mono text-amber-400 block">
@@ -390,20 +390,20 @@ export const CindyWorkoutView: React.FC = () => {
                 type="button"
                 onClick={handleCompleteRound}
                 disabled={!isWorkoutActive}
-                className="w-full py-4 rounded-2xl bg-orange-600 hover:bg-orange-500 disabled:opacity-40 text-slate-950 font-display font-bold text-base uppercase tracking-wider active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2 shadow-sm"
+                className="w-full py-3.5 sm:py-4 px-3 rounded-2xl bg-orange-600 hover:bg-orange-500 disabled:opacity-40 text-slate-950 font-display font-bold text-sm sm:text-base uppercase tracking-wider active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2 shadow-sm"
               >
-                <Plus className="w-5 h-5 stroke-[2.5]" />
+                <Plus className="w-5 h-5 stroke-[2.5] shrink-0" />
                 <span>1 ROUND COMPLETED (30 REPS)</span>
               </button>
             </div>
 
             {/* Step-by-Step Movement Checklist */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => handleStepAdvance('pullups')}
                 disabled={!isWorkoutActive}
-                className={`p-3 rounded-xl border text-xs font-mono font-bold transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                className={`p-2 sm:p-3 rounded-xl border text-[11px] sm:text-xs font-mono font-bold transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
                   currentStep === 'pullups'
                     ? 'bg-orange-600/30 border-orange-400 text-orange-200 shadow'
                     : 'bg-black/30 border-white/5 text-slate-400 hover:text-white'
@@ -417,7 +417,7 @@ export const CindyWorkoutView: React.FC = () => {
                 type="button"
                 onClick={() => handleStepAdvance('pushups')}
                 disabled={!isWorkoutActive}
-                className={`p-3 rounded-xl border text-xs font-mono font-bold transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                className={`p-2 sm:p-3 rounded-xl border text-[11px] sm:text-xs font-mono font-bold transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
                   currentStep === 'pushups'
                     ? 'bg-orange-600/30 border-orange-400 text-orange-200 shadow'
                     : 'bg-black/30 border-white/5 text-slate-400 hover:text-white'
@@ -431,7 +431,7 @@ export const CindyWorkoutView: React.FC = () => {
                 type="button"
                 onClick={() => handleStepAdvance('squats')}
                 disabled={!isWorkoutActive}
-                className={`p-3 rounded-xl border text-xs font-mono font-bold transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                className={`p-2 sm:p-3 rounded-xl border text-[11px] sm:text-xs font-mono font-bold transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
                   currentStep === 'squats'
                     ? 'bg-orange-600/30 border-orange-400 text-orange-200 shadow'
                     : 'bg-black/30 border-white/5 text-slate-400 hover:text-white'
@@ -648,13 +648,13 @@ export const CindyWorkoutView: React.FC = () => {
       {/* SAVE SCORE MODAL                                                   */}
       {/* ------------------------------------------------------------------ */}
       {showSaveModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-          <div className="w-full max-w-lg rounded-3xl bg-[#0f1118] border-2 border-orange-500/40 p-6 sm:p-8 space-y-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in overflow-y-auto">
+          <div className="w-full max-w-lg rounded-3xl bg-[#0f1118] border-2 border-orange-500/40 p-5 sm:p-8 space-y-5 sm:space-y-6 shadow-2xl my-auto">
             <div className="text-center space-y-2">
               <span className="px-3 py-1 rounded-full bg-orange-600/20 text-orange-400 font-mono text-[10px] font-bold uppercase tracking-wider border border-orange-500/30">
                 20-MINUTE AMRAP COMPLETED
               </span>
-              <h2 className="text-3xl font-display font-black text-white">
+              <h2 className="text-2xl sm:text-3xl font-display font-black text-white">
                 Log Your Cindy Score
               </h2>
               <p className="text-xs font-mono text-slate-400">
@@ -663,14 +663,14 @@ export const CindyWorkoutView: React.FC = () => {
             </div>
 
             {/* Score Summary Card */}
-            <div className="p-5 rounded-2xl bg-black/60 border border-white/10 text-center space-y-2">
+            <div className="p-4 sm:p-5 rounded-2xl bg-black/60 border border-white/10 text-center space-y-2">
               <span className="text-[10px] font-mono uppercase text-slate-400 tracking-wider font-bold block">
                 Final Tally
               </span>
-              <div className="text-4xl font-mono font-black text-amber-300">
+              <div className="text-2xl sm:text-4xl font-mono font-black text-amber-300">
                 {completedRounds} Rounds + {partialReps} Reps
               </div>
-              <div className="text-sm font-mono text-white">
+              <div className="text-xs sm:text-sm font-mono text-white">
                 {currentTotalReps} Total Reps ({completedRounds * 5 + Math.min(5, partialReps)} Pull-ups • {completedRounds * 10 + Math.max(0, Math.min(10, partialReps - 5))} Push-ups • {completedRounds * 15 + Math.max(0, partialReps - 15)} Squats)
               </div>
             </div>
@@ -690,11 +690,11 @@ export const CindyWorkoutView: React.FC = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <button
                 type="button"
                 onClick={handleSaveSession}
-                className="flex-1 py-4 rounded-2xl bg-gradient-to-r from-orange-600 via-amber-500 to-red-600 hover:from-orange-500 hover:to-red-500 text-slate-950 font-display font-black text-sm uppercase tracking-wider shadow-lg shadow-orange-500/30 transition cursor-pointer"
+                className="flex-1 py-3.5 sm:py-4 px-4 rounded-2xl bg-gradient-to-r from-orange-600 via-amber-500 to-red-600 hover:from-orange-500 hover:to-red-500 text-slate-950 font-display font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-orange-500/30 transition cursor-pointer"
               >
                 SAVE RECORD &amp; TICK KATA HABIT
               </button>
@@ -702,7 +702,7 @@ export const CindyWorkoutView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowSaveModal(false)}
-                className="py-4 px-5 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white text-xs font-mono transition cursor-pointer"
+                className="py-3 sm:py-4 px-5 rounded-2xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white text-xs font-mono transition cursor-pointer"
               >
                 Cancel
               </button>

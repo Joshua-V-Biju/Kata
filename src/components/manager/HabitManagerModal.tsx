@@ -36,10 +36,10 @@ export const HabitManagerModal: React.FC<HabitManagerModalProps> = ({ onClose })
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-xl md:text-2xl font-display font-black text-white">
-              Habit Protocol Manager • 習慣管理
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pr-8">
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-xl md:text-2xl font-display font-black text-white">
+              Habit Protocol Manager <span className="hidden sm:inline">• 習慣管理</span>
             </h2>
             <p className="text-xs text-slate-400">
               Customize, reorder, edit, recolor or archive your habits
@@ -48,7 +48,7 @@ export const HabitManagerModal: React.FC<HabitManagerModalProps> = ({ onClose })
 
           <button
             onClick={() => setIsCreating(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/25 transition"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/25 transition shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Add Habit</span>

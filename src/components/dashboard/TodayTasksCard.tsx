@@ -48,7 +48,7 @@ export const TodayTasksCard: React.FC = () => {
   };
 
   return (
-    <div className="rounded-3xl glass-card p-5 md:p-6 border border-white/10 shadow-xl space-y-4 relative overflow-hidden">
+    <div className="rounded-3xl glass-card p-4 sm:p-5 md:p-6 border border-white/10 shadow-xl space-y-4 relative overflow-hidden">
       {/* Background Japanese Watermark with Ambient Glow */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
         <div className="absolute -right-6 -bottom-8 text-9xl font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
@@ -60,14 +60,14 @@ export const TodayTasksCard: React.FC = () => {
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/5">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="p-2.5 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 shrink-0 shadow-[0_0_15px_rgba(0,242,254,0.15)]">
             <CheckSquare className="w-5 h-5" />
           </div>
-          <div>
-            <h2 className="text-lg md:text-xl font-display font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg md:text-xl font-display font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
               <span>{isToday ? "Today's Tasks" : `Tasks for ${formatDateDisplay(selectedDate)}`}</span>
-              <span className="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-normal">本日の課題</span>
+              <span className="hidden sm:inline text-xs font-mono text-cyan-700 dark:text-cyan-400 font-normal">本日の課題</span>
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {isToday ? "Write your daily to-dos and check them off as you conquer them" : `Viewing & managing tasks for ${formatDateDisplay(selectedDate)}`}
@@ -78,7 +78,7 @@ export const TodayTasksCard: React.FC = () => {
         {/* Status & Progress Counter */}
         {totalCount > 0 && (
           <div className="flex items-center gap-3 shrink-0">
-            <div className="flex flex-col items-end">
+            <div className="flex flex-col sm:items-end">
               <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
                 {completedCount} of {totalCount} Done ({progressPct}%)
               </span>
@@ -94,23 +94,24 @@ export const TodayTasksCard: React.FC = () => {
       </div>
 
       {/* Quick Add Task Form */}
-      <form onSubmit={handleAddTask} className="flex items-center gap-2">
-        <div className="relative flex-1">
+      <form onSubmit={handleAddTask} className="flex items-center gap-2 min-w-0">
+        <div className="relative flex-1 min-w-0">
           <input
             type="text"
             value={newTaskText}
             onChange={(e) => setNewTaskText(e.target.value)}
-            placeholder={isToday ? "Write a task for today... (e.g. Finish project outline, buy groceries)" : `Write a task for ${formatDateDisplay(selectedDate)}...`}
-            className="w-full py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/50 transition font-sans"
+            placeholder={isToday ? "Write a task for today..." : `Task for ${formatDateDisplay(selectedDate)}...`}
+            className="w-full py-2.5 px-3.5 sm:px-4 rounded-2xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/50 transition font-sans"
           />
         </div>
         <button
           type="submit"
           disabled={!newTaskText.trim()}
-          className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-teal-400 hover:from-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5 shrink-0 shadow-md shadow-cyan-500/20 active:scale-[0.98]"
+          className="px-3 sm:px-4 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-teal-400 hover:from-cyan-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5 shrink-0 shadow-md shadow-cyan-500/20 active:scale-[0.98]"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Add Task</span>
+          <span className="hidden sm:inline">Add Task</span>
+          <span className="sm:hidden">Add</span>
         </button>
       </form>
 

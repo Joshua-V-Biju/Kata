@@ -78,7 +78,7 @@ export const RemindersCard: React.FC = () => {
   };
 
   return (
-    <div className="rounded-3xl glass-card p-5 md:p-6 border border-white/10 shadow-xl space-y-4 relative overflow-hidden flex flex-col justify-between">
+    <div className="rounded-3xl glass-card p-4 sm:p-5 md:p-6 border border-white/10 shadow-xl space-y-4 relative overflow-hidden flex flex-col justify-between">
       {/* Background Japanese Watermark with Ambient Glow */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
         <div className="absolute -right-6 -bottom-8 text-9xl font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
@@ -90,14 +90,14 @@ export const RemindersCard: React.FC = () => {
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/5">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="p-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-500 dark:text-amber-400 shrink-0 shadow-[0_0_15px_rgba(245,158,11,0.15)]">
             <Bell className="w-5 h-5" />
           </div>
-          <div>
-            <h2 className="text-lg md:text-xl font-display font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg md:text-xl font-display font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
               <span>Reminders</span>
-              <span className="text-xs font-mono text-amber-600 dark:text-amber-400 font-normal">備忘録</span>
+              <span className="hidden sm:inline text-xs font-mono text-amber-600 dark:text-amber-400 font-normal">備忘録</span>
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Active alerts, upcoming deadlines & critical notices
@@ -116,13 +116,13 @@ export const RemindersCard: React.FC = () => {
 
       {/* Quick Add Form */}
       <form onSubmit={handleAdd} className="space-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Add a reminder... (e.g. Doctor appointment, pay bill, exam on Friday)"
-            className="flex-1 py-2.5 px-4 rounded-2xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 transition font-sans"
+            placeholder="Add a reminder..."
+            className="flex-1 min-w-0 py-2.5 px-3.5 sm:px-4 rounded-2xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 transition font-sans"
           />
           <button
             type="button"
@@ -139,7 +139,7 @@ export const RemindersCard: React.FC = () => {
           <button
             type="submit"
             disabled={!title.trim()}
-            className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-400 hover:from-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5 shrink-0 shadow-md shadow-amber-500/20 active:scale-[0.98]"
+            className="px-3 sm:px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-400 hover:from-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5 shrink-0 shadow-md shadow-amber-500/20 active:scale-[0.98]"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add</span>

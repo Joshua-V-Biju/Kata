@@ -52,35 +52,35 @@ export const BadgesGrid: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-6 rounded-3xl glass-card border border-slate-200 dark:border-white/5">
-        <div className="flex items-center gap-3">
-          <div className="p-3 rounded-2xl bg-gradient-to-tr from-amber-500 to-pink-500 text-slate-950 shadow-lg shadow-amber-500/20">
-            <Trophy className="w-6 h-6 stroke-[2.5]" />
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 sm:p-6 rounded-3xl glass-card border border-slate-200 dark:border-white/5">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-2.5 sm:p-3 rounded-2xl bg-gradient-to-tr from-amber-500 to-pink-500 text-slate-950 shadow-lg shadow-amber-500/20 shrink-0">
+            <Trophy className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl md:text-2xl font-display font-black text-slate-900 dark:text-white">
-                Hall of Mastery • 栄誉の殿堂
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg sm:text-xl md:text-2xl font-display font-black text-slate-900 dark:text-white">
+                Hall of Mastery <span className="hidden sm:inline">• 栄誉の殿堂</span>
               </h2>
               <span className="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-amber-950 dark:text-amber-300 text-xs font-bold font-mono">
-                {unlockedCount} / {badges.length} Unlocked • 解放
+                {unlockedCount} / {badges.length} Unlocked <span className="hidden sm:inline">• 解放</span>
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               Disciplinary milestones, secret feats & legendary achievements
             </p>
           </div>
         </div>
 
         {/* Current Rank Display */}
-        <div className="flex items-center gap-3 p-3 rounded-2xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10">
-          <div className="text-right">
-            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 block uppercase">Rank Elevation • 段位</span>
+        <div className="flex items-center justify-between sm:justify-start gap-3 p-3 rounded-2xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 shrink-0">
+          <div className="text-left sm:text-right">
+            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 block uppercase">Rank Elevation <span className="hidden sm:inline">• 段位</span></span>
             <span className="text-sm font-display font-bold text-slate-900 dark:text-white">
-              {userStats.rankTitle} • {userStats.rankKanji}
+              {userStats.rankTitle} <span className="hidden sm:inline">• {userStats.rankKanji}</span>
             </span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-500/20 border border-cyan-300 dark:border-cyan-400/40 flex items-center justify-center text-cyan-950 dark:text-cyan-300 font-mono font-bold text-sm">
+          <div className="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-500/20 border border-cyan-300 dark:border-cyan-400/40 flex items-center justify-center text-cyan-950 dark:text-cyan-300 font-mono font-bold text-sm shrink-0">
             Lv.{userStats.level}
           </div>
         </div>

@@ -171,12 +171,12 @@ export const VoltronCockpit: React.FC<VoltronCockpitProps> = ({ onClose, isModal
         <div className="absolute -bottom-32 -right-32 w-80 h-80 rounded-full blur-3xl opacity-20 pointer-events-none" style={{ backgroundColor: '#00f2fe' }} />
 
         {/* Top Telemetry Command Strip */}
-        <div className="relative z-10 px-6 py-3 border-b border-white/10 bg-slate-950/80 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono">
-          <div className="flex items-center gap-2 text-cyan-400">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-            <span className="font-bold tracking-widest uppercase">VOLTRON MK-V // TACTICAL COMMAND COCKPIT • 集中指令室</span>
-            <span className="text-slate-500">•</span>
-            <span className="text-slate-400">SYNC RATE: 99.8%</span>
+        <div className="relative z-10 px-4 sm:px-6 py-3 border-b border-white/10 bg-slate-950/80 flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-[11px] font-mono">
+          <div className="flex items-center gap-2 text-cyan-400 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping shrink-0" />
+            <span className="font-bold tracking-wider sm:tracking-widest uppercase truncate">VOLTRON MK-V // COMMAND COCKPIT</span>
+            <span className="hidden sm:inline text-slate-500">•</span>
+            <span className="hidden sm:inline text-slate-400">SYNC RATE: 99.8%</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -219,15 +219,15 @@ export const VoltronCockpit: React.FC<VoltronCockpitProps> = ({ onClose, isModal
         {/* ==================================================================== */}
         {/* MAIN COCKPIT BODY                                                    */}
         {/* ==================================================================== */}
-        <div className="relative z-10 p-6 md:p-8 space-y-6">
+        <div className="relative z-10 p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6">
           
           {/* 1. Voltron Lion Disciplines Selector Strip */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-mono text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-mono text-slate-400">
               <span className="uppercase tracking-widest text-cyan-400 font-bold flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> SELECT CREATIVE LION CHAMBER • 五獣選択
+                <Sparkles className="w-3.5 h-3.5" /> SELECT LION CHAMBER <span className="hidden sm:inline">• 五獣選択</span>
               </span>
-              <span>16:00 – 18:00 DAILY PROTOCOL</span>
+              <span className="text-[11px]">16:00 – 18:00 DAILY PROTOCOL</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -270,23 +270,23 @@ export const VoltronCockpit: React.FC<VoltronCockpitProps> = ({ onClose, isModal
           </div>
 
           {/* 2. Tactical Centerpiece: Massive Cyber Digital Chronometer */}
-          <div className="relative p-7 rounded-3xl bg-slate-950/90 border border-white/10 shadow-2xl overflow-hidden text-center space-y-4">
+          <div className="relative p-4 sm:p-7 rounded-3xl bg-slate-950/90 border border-white/10 shadow-2xl overflow-hidden text-center space-y-4">
             
             {/* Top Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold tracking-widest uppercase">
-              <Zap className="w-4 h-4 text-cyan-400 animate-pulse" />
-              <span>CORE FOCUS CHAMBER: {currentLion.title} • 集中室</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-[11px] sm:text-xs font-mono font-bold tracking-wider sm:tracking-widest uppercase max-w-full">
+              <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400 animate-pulse shrink-0" />
+              <span className="truncate">CHAMBER: {currentLion.title}</span>
             </div>
 
             {/* Giant Digital HUD Numbers */}
-            <div className="py-2">
-              <div className="text-6xl sm:text-7xl md:text-8xl font-mono font-black text-white tracking-widest drop-shadow-[0_0_25px_rgba(0,242,254,0.6)] select-none">
+            <div className="py-1 sm:py-2">
+              <div className="text-5xl sm:text-7xl md:text-8xl font-mono font-black text-white tracking-wider sm:tracking-widest drop-shadow-[0_0_25px_rgba(0,242,254,0.6)] select-none">
                 {timeFormatted}
               </div>
-              <div className="flex items-center justify-center gap-2 font-mono text-xs text-cyan-400 mt-2 tracking-widest uppercase">
-                <span>{sprintTimer.isPaused ? 'DRILL TEMPORARILY PAUSED' : 'NEURAL FLOW LOCKED IN'}</span>
+              <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 font-mono text-[11px] sm:text-xs text-cyan-400 mt-2 tracking-wider uppercase">
+                <span>{sprintTimer.isPaused ? 'DRILL PAUSED' : 'NEURAL FLOW LOCKED'}</span>
                 <span>•</span>
-                <span>{progressPercent}% PROTOCOL DISCHARGED</span>
+                <span>{progressPercent}% DISCHARGED</span>
               </div>
             </div>
 
@@ -300,11 +300,11 @@ export const VoltronCockpit: React.FC<VoltronCockpitProps> = ({ onClose, isModal
               </div>
 
               {/* Protocol Phase Markers */}
-              <div className="flex justify-between text-[10px] font-mono text-slate-400 px-1">
-                <span>00:00 (Ignition)</span>
-                <span>40:00 (Deep Flow)</span>
-                <span>80:00 (Apex Output)</span>
-                <span>120:00 (Mission Complete)</span>
+              <div className="flex justify-between text-[10px] font-mono text-slate-400 px-1 gap-1">
+                <span>00:00 <span className="hidden sm:inline">(Ignition)</span></span>
+                <span>40:00 <span className="hidden sm:inline">(Deep Flow)</span></span>
+                <span>80:00 <span className="hidden sm:inline">(Apex Output)</span></span>
+                <span>120:00 <span className="hidden sm:inline">(Complete)</span></span>
               </div>
             </div>
 
@@ -368,7 +368,7 @@ export const VoltronCockpit: React.FC<VoltronCockpitProps> = ({ onClose, isModal
             </div>
 
             {/* Quick Preset Selector */}
-            <div className="pt-2 flex items-center justify-center gap-2 text-xs font-mono">
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
               <span className="text-slate-500">Presets:</span>
               <button
                 onClick={() => startSprintTimer(currentLion.id, 120)}

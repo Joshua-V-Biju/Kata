@@ -95,30 +95,30 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full glass-panel border-b border-white/5 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-3 sm:gap-4 py-3">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4 py-2.5 sm:py-3">
         
         {/* Left: Brand / Logo (Dynamic between Kata and Forge) */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
           {currentMode === 'kata' ? (
-            <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-pink-500 p-0.5 shadow-lg shadow-cyan-500/20 flex items-center justify-center shrink-0">
-              <div className="w-full h-full bg-white dark:bg-[#0a0d14] rounded-2xl flex items-center justify-center">
-                <span className="font-display font-black text-cyan-600 dark:text-cyan-400 text-lg">型</span>
+            <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-pink-500 p-0.5 shadow-lg shadow-cyan-500/20 flex items-center justify-center shrink-0">
+              <div className="w-full h-full bg-white dark:bg-[#0a0d14] rounded-[10px] sm:rounded-2xl flex items-center justify-center">
+                <span className="font-display font-black text-cyan-600 dark:text-cyan-400 text-base sm:text-lg">型</span>
               </div>
             </div>
           ) : (
-            <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-tr from-orange-600 via-amber-500 to-red-600 p-0.5 shadow-lg shadow-orange-500/30 flex items-center justify-center shrink-0 animate-impact">
-              <div className="w-full h-full bg-white dark:bg-[#0c0d12] rounded-2xl flex items-center justify-center">
-                <Flame className="w-5 h-5 text-orange-500 dark:text-orange-400 fill-current" />
+            <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-orange-600 via-amber-500 to-red-600 p-0.5 shadow-lg shadow-orange-500/30 flex items-center justify-center shrink-0 animate-impact">
+              <div className="w-full h-full bg-white dark:bg-[#0c0d12] rounded-[10px] sm:rounded-2xl flex items-center justify-center">
+                <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-orange-500 dark:text-orange-400 fill-current" />
               </div>
             </div>
           )}
 
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-base sm:text-lg font-display font-black tracking-tight text-slate-900 dark:text-white header-title">
+              <span className="text-sm sm:text-lg font-display font-black tracking-tight text-slate-900 dark:text-white header-title">
                 {currentMode === 'kata' ? 'KATA' : 'FORGE'}
               </span>
-              <span className="text-xs font-display font-medium text-slate-500 dark:text-slate-400">
+              <span className="hidden sm:inline text-xs font-display font-medium text-slate-500 dark:text-slate-400">
                 {currentMode === 'kata' ? '• 習慣' : '• 鍛錬'}
               </span>
             </div>
@@ -198,7 +198,7 @@ export const Header: React.FC<HeaderProps> = ({
         )}
 
         {/* Right: Actions, Voltron Timer, Settings */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
           
           {currentMode === 'kata' && (
             <>
@@ -249,7 +249,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Theme Switcher */}
           <button
             onClick={handleToggleTheme}
-            className={`p-2 rounded-xl transition cursor-pointer ${
+            className={`p-1.5 sm:p-2 rounded-xl transition cursor-pointer ${
               isThemeShaking ? 'animate-forge-shake ring-2 ring-orange-500 bg-orange-500/30 text-orange-200 shadow-[0_0_20px_rgba(249,115,22,0.6)]' : ''
             } ${
               currentMode === 'forge'
@@ -280,7 +280,7 @@ export const Header: React.FC<HeaderProps> = ({
             return (
               <button
                 onClick={onOpenSettings}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-xs transition cursor-pointer"
+                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-xs transition cursor-pointer"
                 title={
                   isAuthenticated
                     ? syncStatus === 'syncing'
@@ -328,7 +328,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Settings Trigger */}
           <button
             onClick={onOpenSettings}
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
             title="Settings & Cloud Sync"
           >
             <Settings className="w-4 h-4" />
