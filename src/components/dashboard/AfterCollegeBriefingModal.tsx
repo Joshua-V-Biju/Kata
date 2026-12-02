@@ -184,9 +184,17 @@ export const AfterCollegeBriefingModal: React.FC = () => {
                         <div className="w-5 h-5 rounded-lg border border-slate-300 dark:border-white/25 group-hover:border-cyan-400 flex items-center justify-center shrink-0">
                           <Check className="w-3 h-3 text-transparent group-hover:text-cyan-400" />
                         </div>
-                        <span className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate flex-1">
-                          {task.text}
-                        </span>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate block">
+                            {task.text}
+                          </span>
+                          {task.dueTime && (
+                            <div className="flex items-center gap-1 text-[11px] font-mono text-cyan-700 dark:text-cyan-400 mt-0.5">
+                              <Clock className="w-3 h-3" />
+                              <span>{task.dueTime}</span>
+                            </div>
+                          )}
+                        </div>
                       </button>
                     ))}
                   </div>

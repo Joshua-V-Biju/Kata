@@ -104,7 +104,9 @@ export const getPendingBriefingItems = (
   dateStr = getTodayStr()
 ): { pendingTasks: DailyTask[]; pendingReminders: KataReminder[] } => {
   const todayTasks = Array.isArray(dayLogs[dateStr]?.tasks) ? dayLogs[dateStr].tasks! : [];
-  const pendingTasks = config.includeTasks ? todayTasks.filter(t => !t.completed) : [];
+  const pendingTasks = config.includeTasks
+    ? todayTasks.filter(t => !t.completed && t.remindAfterCollege !== false)
+    : [];
 
   const priorityWeight: Record<KataReminder['priority'], number> = {
     urgent: 3,

@@ -63,7 +63,7 @@ export const AfterCollegeReminderEngine: React.FC = () => {
         addToast('After-College Briefing', summaryText, 'info');
       }
 
-      // 2. Check individual timed reminders outside college hours
+      // 2. Check individual timed reminders & tasks outside college hours
       if (!isWithinCollegeHours(config, now)) {
         const nowMins = getNowMinutes(now);
         const runtime = getReminderRuntime();
@@ -93,6 +93,31 @@ export const AfterCollegeReminderEngine: React.FC = () => {
 
             soundEngine.playReminderChime();
             addToast(`Reminder (${rem.dueTime})`, rem.title, 'info');
+          }
+        });
+
+        const todayTasks = Array.isArray(logs[todayStr]?.tasks) ? logs[todayStr].tasks! : [];
+        todayTasks.forEach(task => {
+          if (task.completed || !task.dueTime) return;
+
+          const targetMins = parseTimeToMinutes(task.dueTime);
+          if (targetMins === null) return;
+
+          if (nowMins >= targetMins && nowMins <= targetMins + 15 && firedMap[task.id] !== todayStr) {
+            firedMap[task.id] = todayStr;
+            updated = true;
+
+            if (st.notificationsEnabled) {
+              sendBrowserNotification(
+                `Kata Task Reminder • ${task.dueTime}`,
+                task.text,
+                `kata-task-${task.id}`,
+                () => openAfterCollegeBriefing()
+              );
+            }
+
+            soundEngine.playReminderChime();
+            addToast(`Task (${task.dueTime})`, task.text, 'info');
           }
         });
 

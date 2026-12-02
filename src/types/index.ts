@@ -18,6 +18,8 @@ export interface DailyTask {
   id: string;
   text: string;
   completed: boolean;
+  dueTime?: string;
+  remindAfterCollege?: boolean;
   createdAt: string;
 }
 

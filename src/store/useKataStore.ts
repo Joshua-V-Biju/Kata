@@ -76,10 +76,10 @@ interface KataState {
   setDaySpending: (date: string, spent?: number | null, savings?: number | null) => void;
 
   // Daily Tasks
-  addDailyTask: (date: string, text: string) => void;
+  addDailyTask: (date: string, text: string, options?: { dueTime?: string; remindAfterCollege?: boolean }) => void;
   toggleDailyTask: (date: string, taskId: string) => void;
   deleteDailyTask: (date: string, taskId: string) => void;
-  editDailyTask: (date: string, taskId: string, text: string) => void;
+  editDailyTask: (date: string, taskId: string, text: string, options?: { dueTime?: string; remindAfterCollege?: boolean }) => void;
   clearCompletedDailyTasks: (date: string) => void;
 
   // Reminders
@@ -738,7 +738,7 @@ export const useKataStore = create<KataState>((set, get) => {
       persist({});
     },
 
-    addDailyTask: (date, text) => {
+    addDailyTask: (date, text, options) => {
       const trimmed = text.trim();
       if (!trimmed) return;
       const state = get();
@@ -748,6 +748,8 @@ export const useKataStore = create<KataState>((set, get) => {
         id: `task-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
         text: trimmed,
         completed: false,
+        dueTime: options?.dueTime?.trim() || undefined,
+        remindAfterCollege: options?.remindAfterCollege ?? true,
         createdAt: new Date().toISOString()
       };
       const newDayLogs = {
@@ -808,14 +810,23 @@ export const useKataStore = create<KataState>((set, get) => {
       persist({});
     },
 
-    editDailyTask: (date, taskId, newText) => {
+    editDailyTask: (date, taskId, newText, options) => {
       const trimmed = newText.trim();
       if (!trimmed) return;
       const state = get();
       const current = state.dayLogs[date];
       if (!current || !Array.isArray(current.tasks)) return;
 
-      const newTasks = current.tasks.map(t => t.id === taskId ? { ...t, text: trimmed } : t);
+      const newTasks = current.tasks.map(t =>
+        t.id === taskId
+          ? {
+              ...t,
+              text: trimmed,
+              ...(options && 'dueTime' in options ? { dueTime: options.dueTime?.trim() || undefined } : {}),
+              ...(options && 'remindAfterCollege' in options ? { remindAfterCollege: options.remindAfterCollege } : {})
+            }
+          : t
+      );
       const newDayLogs = {
         ...state.dayLogs,
         [date]: {
