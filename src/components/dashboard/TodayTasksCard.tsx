@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { useKataStore } from '../../store/useKataStore';
+import { DEFAULT_REMINDER_SYSTEM, useKataStore } from '../../store/useKataStore';
 import { getTodayStr, formatDateDisplay } from '../../utils/dates';
+import { formatTime12h, isWithinCollegeHours } from '../../utils/reminderScheduler';
 import { DailyTask } from '../../types';
-import { CheckSquare, Plus, Check, Trash2, Edit2, X, ListFilter, Sparkles } from 'lucide-react';
+import { CheckSquare, Plus, Check, Trash2, Edit2, X, ListFilter, Sparkles, BellRing } from 'lucide-react';
 
 export const TodayTasksCard: React.FC = () => {
-  const { dayLogs, selectedDate, addDailyTask, toggleDailyTask, deleteDailyTask, editDailyTask, clearCompletedDailyTasks } = useKataStore();
+  const { dayLogs, selectedDate, settings, openAfterCollegeBriefing, addDailyTask, toggleDailyTask, deleteDailyTask, editDailyTask, clearCompletedDailyTasks } = useKataStore();
+  const remConfig = settings.reminderSystem || DEFAULT_REMINDER_SYSTEM;
+  const inCollege = isWithinCollegeHours(remConfig);
   const todayStr = getTodayStr();
   const isToday = selectedDate === todayStr;
 
@@ -75,9 +78,20 @@ export const TodayTasksCard: React.FC = () => {
           </div>
         </div>
 
-        {/* Status & Progress Counter */}
-        {totalCount > 0 && (
-          <div className="flex items-center gap-3 shrink-0">
+        {/* Status, After-College Alert Pill & Progress Counter */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {remConfig.enabled && remConfig.includeTasks && isToday && (
+            <button
+              type="button"
+              onClick={openAfterCollegeBriefing}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-800 dark:text-cyan-300 font-mono text-[10px] font-bold transition cursor-pointer"
+              title="Tasks are included in your daily after-college check-in"
+            >
+              <BellRing className="w-3 h-3" />
+              <span>{inCollege ? `Queued ${formatTime12h(remConfig.dailyReminderTime)}` : `Alert @ ${formatTime12h(remConfig.dailyReminderTime)}`}</span>
+            </button>
+          )}
+          {totalCount > 0 && (
             <div className="flex flex-col sm:items-end">
               <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
                 {completedCount} of {totalCount} Done ({progressPct}%)
@@ -89,8 +103,8 @@ export const TodayTasksCard: React.FC = () => {
                 />
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Quick Add Task Form */}

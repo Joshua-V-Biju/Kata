@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { AppSettings, Badge, DailyQuest, DailyTask, DayLog, Habit, KataReminder, ToastMessage, UserStats, VoltronBlock } from '../types';
+import { AppSettings, Badge, DailyQuest, DailyTask, DayLog, Habit, KataReminder, ReminderSystemConfig, ToastMessage, UserStats, VoltronBlock } from '../types';
 import { getTodayStr, isWeekend, getDayOfWeekIndex } from '../utils/dates';
 import { fireCheckmarkConfetti, fireLevelUpConfetti } from '../utils/confetti';
 import { soundEngine } from '../utils/sound';
@@ -9,6 +9,18 @@ import { getDailyQuote, getRandomQuote, MotivationQuote } from '../utils/quotes'
 import { triggerAutoSync } from '../utils/cloudSync';
 
 const LOCAL_STORAGE_KEY = 'kata_habit_app_state_v3';
+
+export const DEFAULT_REMINDER_SYSTEM: ReminderSystemConfig = {
+  enabled: true,
+  collegeStartTime: '09:20',
+  collegeEndTime: '16:10',
+  dailyReminderTime: '16:10',
+  repeatIntervalMinutes: 60,
+  activeDays: [0, 1, 2, 3, 4, 5, 6],
+  includeTasks: true,
+  includeReminders: true,
+  quietDuringCollege: true
+};
 
 export interface SprintTimerState {
   active: boolean;
@@ -41,6 +53,7 @@ interface KataState {
   lastSeenQuoteDate: string;
   showDailyQuoteModal: boolean;
   currentQuote: MotivationQuote;
+  showAfterCollegeBriefing: boolean;
 
   // Actions
   setSelectedDate: (date: string) => void;
@@ -92,6 +105,9 @@ interface KataState {
 
   // Settings & System
   updateSettings: (updates: Partial<AppSettings>) => void;
+  updateReminderSystem: (updates: Partial<ReminderSystemConfig>) => void;
+  openAfterCollegeBriefing: () => void;
+  closeAfterCollegeBriefing: () => void;
   addToast: (title: string, description?: string, type?: ToastMessage['type']) => void;
   removeToast: (id: string) => void;
   closeLevelUpModal: () => void;
@@ -188,7 +204,8 @@ const getInitialState = () => {
       sakuraEnabled: true,
       notificationsEnabled: true,
       dailyBudget: 25,
-      monthlySavingsGoal: 300
+      monthlySavingsGoal: 300,
+      reminderSystem: { ...DEFAULT_REMINDER_SYSTEM }
     },
     dailyQuests: generateDailyQuests(initialLogs[today], false),
     comboMultiplier: 1.0,
@@ -221,6 +238,7 @@ const getInitialState = () => {
     ] as KataReminder[],
     lastSeenQuoteDate: '',
     showDailyQuoteModal: false,
+    showAfterCollegeBriefing: false,
     currentQuote: getDailyQuote(today)
   };
 
@@ -266,7 +284,14 @@ const getInitialState = () => {
           badges: Array.isArray(parsed.badges) ? parsed.badges : defaultState.badges,
           reminders: Array.isArray(parsed.reminders) ? parsed.reminders : defaultState.reminders,
           userStats: savedStats,
-          settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+          settings: {
+            ...defaultState.settings,
+            ...(parsed.settings || {}),
+            reminderSystem: {
+              ...DEFAULT_REMINDER_SYSTEM,
+              ...(parsed.settings?.reminderSystem || {})
+            }
+          },
           selectedDate: today, // Always start on Today when reopening the app!
           comboMultiplier: typeof parsed.comboMultiplier === 'number' ? parsed.comboMultiplier : 1.0,
           lastSeenQuoteDate: typeof parsed.lastSeenQuoteDate === 'string' ? parsed.lastSeenQuoteDate : '',
@@ -275,6 +300,7 @@ const getInitialState = () => {
           toasts: [],
           levelUpModal: defaultState.levelUpModal,
           showDailyQuoteModal: false,
+          showAfterCollegeBriefing: false,
           currentQuote: getDailyQuote(today)
         };
       }
@@ -980,6 +1006,22 @@ export const useKataStore = create<KataState>((set, get) => {
       persist({});
     },
 
+    updateReminderSystem: (updates) => {
+      const current = get().settings;
+      const currentRem = current.reminderSystem || DEFAULT_REMINDER_SYSTEM;
+      const nextRem = { ...currentRem, ...updates };
+      set({
+        settings: {
+          ...current,
+          reminderSystem: nextRem
+        }
+      });
+      persist({});
+    },
+
+    openAfterCollegeBriefing: () => set({ showAfterCollegeBriefing: true }),
+    closeAfterCollegeBriefing: () => set({ showAfterCollegeBriefing: false }),
+
     addToast: (title, description, type = 'info') => {
       const id = `toast-${Date.now()}-${Math.random()}`;
       const newToast: ToastMessage = { id, title, description, type, timestamp: Date.now() };
@@ -1036,7 +1078,15 @@ export const useKataStore = create<KataState>((set, get) => {
         timetable: imported.timetable || SEED_TIMETABLE,
         badges: imported.badges || INITIAL_BADGES,
         userStats: imported.userStats || get().userStats,
-        settings: imported.settings || get().settings,
+        settings: {
+          ...get().settings,
+          ...(imported.settings || {}),
+          reminderSystem: {
+            ...DEFAULT_REMINDER_SYSTEM,
+            ...(get().settings?.reminderSystem || {}),
+            ...(imported.settings?.reminderSystem || {})
+          }
+        },
         reminders: Array.isArray(imported.reminders) ? imported.reminders : get().reminders
       });
       if (!silent) {

@@ -58,6 +58,32 @@ class SoundEngine {
     osc.stop(now + 0.36);
   }
 
+  // Gentle pleasant two-note chime for reminders & after-college alerts
+  public playReminderChime() {
+    const ctx = this.getContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const notes = [587.33, 880]; // D5 -> A5 warm bell interval
+    notes.forEach((freq, idx) => {
+      const st = now + idx * 0.14;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, st);
+
+      gain.gain.setValueAtTime(0.001, st);
+      gain.gain.linearRampToValueAtTime(0.18, st + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, st + 0.55);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(st);
+      osc.stop(st + 0.56);
+    });
+  }
+
   // Heroic ascending arpeggio fanfare for Level-Up
   public playLevelUp() {
     const ctx = this.getContext();

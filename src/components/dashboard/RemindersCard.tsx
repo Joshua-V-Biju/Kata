@@ -1,10 +1,35 @@
-import React, { useState } from 'react';
-import { useKataStore } from '../../store/useKataStore';
+import React, { useState, useEffect } from 'react';
+import { DEFAULT_REMINDER_SYSTEM, useKataStore } from '../../store/useKataStore';
 import { KataReminder } from '../../types';
-import { Bell, Plus, Check, Trash2, Edit2, X, Pin, Clock, AlertCircle, Sparkles } from 'lucide-react';
+import { getTodayStr } from '../../utils/dates';
+import {
+  downloadAfterCollegeCalendarIcs,
+  formatTime12h,
+  getPendingBriefingItems,
+  getSnoozeRemainingMinutes,
+  isAfterCollegeWindow,
+  isWithinCollegeHours,
+  sendBrowserNotification
+} from '../../utils/reminderScheduler';
+import { soundEngine } from '../../utils/sound';
+import { Bell, BellRing, Plus, Check, Trash2, Edit2, X, Pin, Clock, AlertCircle, Sparkles, GraduationCap, CalendarPlus, Sliders } from 'lucide-react';
 
 export const RemindersCard: React.FC = () => {
-  const { reminders, addReminder, toggleReminder, deleteReminder, editReminder, togglePinReminder, clearCompletedReminders } = useKataStore();
+  const {
+    reminders,
+    dayLogs,
+    settings,
+    updateSettings,
+    updateReminderSystem,
+    openAfterCollegeBriefing,
+    addToast,
+    addReminder,
+    toggleReminder,
+    deleteReminder,
+    editReminder,
+    togglePinReminder,
+    clearCompletedReminders
+  } = useKataStore();
 
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState<string>('Today');
@@ -12,6 +37,65 @@ export const RemindersCard: React.FC = () => {
   const [priority, setPriority] = useState<KataReminder['priority']>('normal');
   const [isPinned, setIsPinned] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showScheduleConfig, setShowScheduleConfig] = useState(false);
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission>(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'default'
+  );
+  const [nowTick, setNowTick] = useState(() => new Date());
+
+  useEffect(() => {
+    const t = setInterval(() => setNowTick(new Date()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const remConfig = settings.reminderSystem || DEFAULT_REMINDER_SYSTEM;
+  const inCollegeHours = isWithinCollegeHours(remConfig, nowTick);
+  const afterCollegeNow = isAfterCollegeWindow(remConfig, nowTick);
+  const snoozeMinsLeft = getSnoozeRemainingMinutes();
+  const { pendingTasks, pendingReminders } = getPendingBriefingItems(dayLogs, reminders, remConfig, getTodayStr());
+  const totalPendingForBriefing = pendingTasks.length + pendingReminders.length;
+
+  const handleEnableNotifications = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      addToast('Not Supported', 'This browser does not support OS notifications.', 'badge');
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    setNotifPermission(perm);
+    if (perm === 'granted') {
+      updateSettings({ notificationsEnabled: true });
+      sendBrowserNotification(
+        'Kata After-College Alerts Enabled',
+        `You will be reminded daily after ${formatTime12h(remConfig.collegeEndTime)} for tasks & reminders.`
+      );
+      addToast('Alerts Enabled', `Daily check-in set for ${formatTime12h(remConfig.dailyReminderTime)}`, 'success');
+    } else {
+      addToast('Permission Needed', 'Allow notifications in browser settings for phone/desktop popups.', 'badge');
+    }
+  };
+
+  const handleTestBriefing = () => {
+    soundEngine.playReminderChime();
+    if (notifPermission === 'granted' && settings.notificationsEnabled) {
+      sendBrowserNotification(
+        `Kata • After-College Check-In (${formatTime12h(remConfig.collegeEndTime)})`,
+        totalPendingForBriefing > 0
+          ? `${pendingTasks.length} pending task(s) & ${pendingReminders.length} active reminder(s).`
+          : 'Reminder system active! No pending items right now.',
+        'kata-test-reminder',
+        () => openAfterCollegeBriefing()
+      );
+    }
+    openAfterCollegeBriefing();
+  };
+
+  const toggleActiveDay = (dayIdx: number) => {
+    const current = remConfig.activeDays || [0, 1, 2, 3, 4, 5, 6];
+    const next = current.includes(dayIdx)
+      ? current.length > 1 ? current.filter(d => d !== dayIdx) : current
+      : [...current, dayIdx].sort();
+    updateReminderSystem({ activeDays: next });
+  };
 
   const [filter, setFilter] = useState<'all' | 'active' | 'pinned' | 'completed'>('active');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -112,6 +196,206 @@ export const RemindersCard: React.FC = () => {
             <span>{activeReminders.length} Active</span>
           </span>
         </div>
+      </div>
+
+      {/* After-College Daily Reminder System Strip */}
+      <div className="rounded-2xl bg-slate-100/90 dark:bg-black/35 border border-slate-200 dark:border-white/10 p-3 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className={`p-1.5 rounded-xl shrink-0 ${
+              !remConfig.enabled
+                ? 'bg-slate-200 dark:bg-white/5 text-slate-500'
+                : inCollegeHours
+                ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400'
+                : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+            }`}>
+              {inCollegeHours ? <GraduationCap className="w-4 h-4" /> : <BellRing className="w-4 h-4" />}
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-display font-bold text-slate-900 dark:text-white">
+                  {!remConfig.enabled
+                    ? 'After-College Alerts Paused'
+                    : snoozeMinsLeft > 0
+                    ? `Snoozed (${snoozeMinsLeft}m left)`
+                    : inCollegeHours
+                    ? `College Hours (${formatTime12h(remConfig.collegeStartTime)} – ${formatTime12h(remConfig.collegeEndTime)})`
+                    : afterCollegeNow
+                    ? `After-College Alerts Active`
+                    : `Next Alert After ${formatTime12h(remConfig.collegeEndTime)}`}
+                </span>
+              </div>
+              <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                {!remConfig.enabled
+                  ? 'Turn on to auto-remind tasks & reminders daily'
+                  : inCollegeHours
+                  ? `Queued for ${formatTime12h(remConfig.dailyReminderTime)} (${totalPendingForBriefing} pending)`
+                  : `Daily at ${formatTime12h(remConfig.dailyReminderTime)}${remConfig.repeatIntervalMinutes > 0 ? ` • Repeats every ${remConfig.repeatIntervalMinutes}m` : ''}`}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            {notifPermission !== 'granted' && (
+              <button
+                type="button"
+                onClick={handleEnableNotifications}
+                className="px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition cursor-pointer shadow-sm"
+              >
+                Enable Alerts
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleTestBriefing}
+              className="px-2.5 py-1 rounded-xl bg-white dark:bg-white/5 hover:bg-amber-50 dark:hover:bg-amber-500/15 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-amber-300 text-[11px] font-semibold transition cursor-pointer"
+              title="Open after-college check-in & preview notification"
+            >
+              Check-In ({totalPendingForBriefing})
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowScheduleConfig(!showScheduleConfig)}
+              className={`p-1.5 rounded-xl border transition cursor-pointer ${
+                showScheduleConfig
+                  ? 'bg-amber-500/20 border-amber-400/50 text-amber-700 dark:text-amber-300'
+                  : 'bg-white dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+              title="Configure college hours & reminder schedule"
+            >
+              <Sliders className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Expandable Schedule Config Drawer */}
+        {showScheduleConfig && (
+          <div className="pt-2.5 border-t border-slate-200 dark:border-white/10 space-y-3 text-xs animate-fade-in">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
+                Daily After-College Reminder System
+              </span>
+              <input
+                type="checkbox"
+                checked={remConfig.enabled}
+                onChange={(e) => updateReminderSystem({ enabled: e.target.checked })}
+                className="w-4 h-4 accent-amber-500 cursor-pointer"
+              />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 font-mono">
+              <div>
+                <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">College Start</label>
+                <input
+                  type="time"
+                  value={remConfig.collegeStartTime}
+                  onChange={(e) => updateReminderSystem({ collegeStartTime: e.target.value })}
+                  className="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-[11px]"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">College End</label>
+                <input
+                  type="time"
+                  value={remConfig.collegeEndTime}
+                  onChange={(e) => updateReminderSystem({ collegeEndTime: e.target.value })}
+                  className="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-[11px]"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Remind At</label>
+                <input
+                  type="time"
+                  value={remConfig.dailyReminderTime}
+                  onChange={(e) => updateReminderSystem({ dailyReminderTime: e.target.value })}
+                  className="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-[11px]"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">Follow-up:</span>
+                <select
+                  value={remConfig.repeatIntervalMinutes}
+                  onChange={(e) => updateReminderSystem({ repeatIntervalMinutes: Number(e.target.value) })}
+                  className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white text-[11px] font-mono"
+                >
+                  <option value={0}>Once/day</option>
+                  <option value={30}>Every 30m</option>
+                  <option value={60}>Every 1h</option>
+                  <option value={120}>Every 2h</option>
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2 text-[11px]">
+                <label className="flex items-center gap-1 cursor-pointer text-slate-700 dark:text-slate-300">
+                  <input
+                    type="checkbox"
+                    checked={remConfig.includeTasks}
+                    onChange={(e) => updateReminderSystem({ includeTasks: e.target.checked })}
+                    className="accent-cyan-500"
+                  />
+                  <span>Tasks</span>
+                </label>
+                <label className="flex items-center gap-1 cursor-pointer text-slate-700 dark:text-slate-300">
+                  <input
+                    type="checkbox"
+                    checked={remConfig.includeReminders}
+                    onChange={(e) => updateReminderSystem({ includeReminders: e.target.checked })}
+                    className="accent-amber-500"
+                  />
+                  <span>Reminders</span>
+                </label>
+                <label className="flex items-center gap-1 cursor-pointer text-slate-700 dark:text-slate-300" title="Suppress alerts during 9:20–4:10 college hours">
+                  <input
+                    type="checkbox"
+                    checked={remConfig.quietDuringCollege}
+                    onChange={(e) => updateReminderSystem({ quietDuringCollege: e.target.checked })}
+                    className="accent-purple-500"
+                  />
+                  <span>College Quiet</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Active Days & Phone Calendar Export */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="flex items-center gap-1">
+                {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((lbl, idx) => {
+                  const active = (remConfig.activeDays || [0, 1, 2, 3, 4, 5, 6]).includes(idx);
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => toggleActiveDay(idx)}
+                      className={`w-6 h-6 rounded-lg text-[10px] font-mono font-bold transition cursor-pointer ${
+                        active
+                          ? 'bg-amber-500 text-slate-950'
+                          : 'bg-white dark:bg-white/5 text-slate-500 border border-slate-200 dark:border-white/10'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  downloadAfterCollegeCalendarIcs(remConfig);
+                  addToast('Calendar Alert Downloaded', 'Open the .ics file on your phone to add a native daily 4:10 PM alarm!', 'success');
+                }}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-800 dark:text-cyan-300 text-[11px] font-mono font-semibold transition cursor-pointer"
+                title="Download recurring daily phone calendar reminder (.ics)"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" />
+                <span>Add Phone Alarm (.ics)</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Quick Add Form */}

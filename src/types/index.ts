@@ -30,7 +30,20 @@ export interface KataReminder {
   category?: 'general' | 'study' | 'work' | 'health' | 'finance';
   completed: boolean;
   pinned?: boolean;
+  remindAfterCollege?: boolean;
   createdAt: string;
+}
+
+export interface ReminderSystemConfig {
+  enabled: boolean;
+  collegeStartTime: string; // "09:20"
+  collegeEndTime: string;   // "16:10"
+  dailyReminderTime: string; // "16:10"
+  repeatIntervalMinutes: number; // 0 = once per day, 60 = every 1h, 120 = every 2h
+  activeDays: number[]; // 0-6 (everyday by default)
+  includeTasks: boolean;
+  includeReminders: boolean;
+  quietDuringCollege: boolean;
 }
 
 export interface DayLog {
@@ -98,6 +111,7 @@ export interface AppSettings {
   notificationsEnabled: boolean;
   dailyBudget: number;
   monthlySavingsGoal: number;
+  reminderSystem?: ReminderSystemConfig;
 }
 
 export interface ToastMessage {

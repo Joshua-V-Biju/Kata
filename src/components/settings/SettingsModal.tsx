@@ -339,15 +339,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, currentMo
               />
             </div>
 
-            {/* Browser Notifications */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                <Bell className="w-4 h-4 text-amber-500 dark:text-amber-400" />
-                <span>PWA / Browser Habit Reminders</span>
+            {/* Browser Notifications & After-College Reminder Schedule */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 min-w-0">
+                <Bell className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
+                <div className="min-w-0">
+                  <span className="block">After-College Task &amp; Reminder Alerts</span>
+                  <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 block">
+                    College Quiet: {settings.reminderSystem?.collegeStartTime || '09:20'} – {settings.reminderSystem?.collegeEndTime || '16:10'} • Daily Alert @ {settings.reminderSystem?.dailyReminderTime || '16:10'}
+                  </span>
+                </div>
               </div>
               <button
                 onClick={requestNotificationPermission}
-                className="px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-500/10 hover:bg-amber-200 dark:hover:bg-amber-500/20 border border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs font-semibold transition"
+                className="px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-500/10 hover:bg-amber-200 dark:hover:bg-amber-500/20 border border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs font-semibold transition shrink-0"
               >
                 {settings.notificationsEnabled ? 'Active' : 'Enable'}
               </button>

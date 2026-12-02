@@ -10,6 +10,8 @@ import { ToastContainer } from './components/layout/ToastContainer';
 import { LevelUpModal } from './components/layout/LevelUpModal';
 import { DailyQuoteModal } from './components/dashboard/DailyQuoteModal';
 import { DailyQuoteBanner } from './components/dashboard/DailyQuoteBanner';
+import { AfterCollegeReminderEngine } from './components/dashboard/AfterCollegeReminderEngine';
+import { AfterCollegeBriefingModal } from './components/dashboard/AfterCollegeBriefingModal';
 import { performInitialCloudSync, setSyncStatus } from './utils/cloudSync';
 
 // Kata Views
@@ -366,6 +368,10 @@ export const App: React.FC = () => {
 
       {/* Daily Heavy Motivation Mandate Modal (Kata) */}
       <DailyQuoteModal />
+
+      {/* Background After-College Reminder Scheduler & Interactive Briefing Modal */}
+      <AfterCollegeReminderEngine />
+      <AfterCollegeBriefingModal />
 
       {/* Equipment Onboarding Modal (Forge) */}
       <EquipmentOnboardingModal
