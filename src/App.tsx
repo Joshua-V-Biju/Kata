@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { useKataStore } from './store/useKataStore';
 import { useForgeStore } from './store/useForgeStore';
 import { getTodayStr } from './utils/dates';
@@ -418,6 +419,7 @@ export const App: React.FC = () => {
         <span>Local-First &amp; PWA Enabled</span>
       </footer>
 
+      <Analytics />
     </div>
   );
 };
