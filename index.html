@@ -16,37 +16,20 @@
 
     <title>Kata • 習慣 — Habit Command Center</title>
 
-    <!-- Immediately unregister any legacy service workers -->
-    <script>
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(regs) {
-          for (var i = 0; i < regs.length; i++) {
-            regs[i].unregister();
-          }
-        });
-      }
-    </script>
-
-    <!-- Self-healing: if an older cached bundle fails to load new hashes, automatically unregister stale workers and reload -->
+    <!-- Self-healing: if a cached bundle fails to load new hashes, clear caches and reload without wiping push subscriptions -->
     <script>
       window.addEventListener('error', function(e) {
         var msg = (e && e.message) ? e.message.toLowerCase() : '';
         if (msg.indexOf('dynamically imported module') > -1 || msg.indexOf('mime type') > -1 || msg.indexOf('loading chunk') > -1) {
           if (!sessionStorage.getItem('kata_reloaded_once')) {
             sessionStorage.setItem('kata_reloaded_once', 'true');
-            if ('serviceWorker' in navigator) {
-              navigator.serviceWorker.getRegistrations().then(function(regs) {
-                regs.forEach(function(r) { r.unregister(); });
-                if ('caches' in window) {
-                  caches.keys().then(function(k) {
-                    Promise.all(k.map(function(name) { return caches.delete(name); })).then(function() {
-                      window.location.reload(true);
-                    });
-                  });
-                } else {
-                  window.location.reload(true);
-                }
+            var reloadNow = function() { window.location.reload(); };
+            if ('caches' in window) {
+              caches.keys().then(function(k) {
+                Promise.all(k.map(function(name) { return caches.delete(name); })).then(reloadNow);
               });
+            } else {
+              reloadNow();
             }
           }
         }

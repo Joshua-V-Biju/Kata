@@ -11,7 +11,13 @@ import {
   sendBrowserNotification
 } from '../../utils/reminderScheduler';
 import { soundEngine } from '../../utils/sound';
-import { BellRing, CalendarPlus, GraduationCap, Sliders } from 'lucide-react';
+import {
+  enableWebPushNotifications,
+  getActivePushSubscription,
+  getWebPushDiagnostics,
+  sendTestPushNotification,
+} from '../../utils/webPush';
+import { BellRing, CalendarPlus, GraduationCap, Send, Sliders } from 'lucide-react';
 
 interface AfterCollegeReminderBarProps {
   accent?: 'amber' | 'cyan';
@@ -33,14 +39,19 @@ export const AfterCollegeReminderBar: React.FC<AfterCollegeReminderBarProps> = (
   } = useKataStore();
 
   const [showScheduleConfig, setShowScheduleConfig] = useState(false);
-  const [notifPermission, setNotifPermission] = useState<NotificationPermission>(() =>
-    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'default'
-  );
+  const [pushDiag, setPushDiag] = useState(() => getWebPushDiagnostics());
+  const [hasPushSub, setHasPushSub] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
   const [nowTick, setNowTick] = useState(() => new Date());
 
   useEffect(() => {
     const t = setInterval(() => setNowTick(new Date()), 30_000);
     return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    setPushDiag(getWebPushDiagnostics());
+    getActivePushSubscription().then((sub) => setHasPushSub(Boolean(sub)));
   }, []);
 
   const remConfig = settings.reminderSystem || DEFAULT_REMINDER_SYSTEM;
@@ -53,27 +64,47 @@ export const AfterCollegeReminderBar: React.FC<AfterCollegeReminderBarProps> = (
   const isCyan = accent === 'cyan';
 
   const handleEnableNotifications = async () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      addToast('Not Supported', 'This browser does not support OS notifications.', 'badge');
-      return;
+    setPushBusy(true);
+    try {
+      const res = await enableWebPushNotifications();
+      setPushDiag(getWebPushDiagnostics());
+      if (res.ok) {
+        setHasPushSub(true);
+        updateSettings({ notificationsEnabled: true });
+        addToast(
+          'Push Alerts Enabled',
+          `Daily alerts active after ${formatTime12h(remConfig.collegeEndTime)} across ${res.deviceCount || 1} device(s).`,
+          'success'
+        );
+      } else {
+        addToast('Notification Notice', res.error || 'Could not enable push alerts.', 'badge');
+      }
+    } finally {
+      setPushBusy(false);
     }
-    const perm = await Notification.requestPermission();
-    setNotifPermission(perm);
-    if (perm === 'granted') {
-      updateSettings({ notificationsEnabled: true });
-      sendBrowserNotification(
-        'Kata After-College Alerts Enabled',
-        `You will be reminded daily after ${formatTime12h(remConfig.collegeEndTime)} for tasks & reminders.`
-      );
-      addToast('Alerts Enabled', `Daily check-in set for ${formatTime12h(remConfig.dailyReminderTime)}`, 'success');
-    } else {
-      addToast('Permission Needed', 'Allow notifications in browser settings for phone/desktop popups.', 'badge');
+  };
+
+  const handleSendTestPush = async () => {
+    setPushBusy(true);
+    try {
+      const res = await sendTestPushNotification();
+      if (res.ok) {
+        addToast(
+          'Test Push Sent',
+          `Delivered to ${res.sent ?? 0} device(s)${res.pruned ? ` (${res.pruned} stale pruned)` : ''}.`,
+          'success'
+        );
+      } else {
+        addToast('Test Push Failed', res.error || 'Enable push alerts first.', 'badge');
+      }
+    } finally {
+      setPushBusy(false);
     }
   };
 
   const handleTestBriefing = () => {
     soundEngine.playReminderChime();
-    if (notifPermission === 'granted' && settings.notificationsEnabled) {
+    if (pushDiag.permission === 'granted' && settings.notificationsEnabled) {
       sendBrowserNotification(
         `Kata • After-College Check-In (${formatTime12h(remConfig.collegeEndTime)})`,
         totalPendingForBriefing > 0
@@ -136,17 +167,34 @@ export const AfterCollegeReminderBar: React.FC<AfterCollegeReminderBarProps> = (
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-          {notifPermission !== 'granted' && (
+          {(!hasPushSub || pushDiag.permission !== 'granted') && (
             <button
               type="button"
+              disabled={pushBusy}
               onClick={handleEnableNotifications}
-              className={`px-2.5 py-1 rounded-xl font-bold text-[11px] transition cursor-pointer shadow-sm ${
+              className={`px-2.5 py-1 rounded-xl font-bold text-[11px] transition cursor-pointer shadow-sm disabled:opacity-60 ${
                 isCyan
                   ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'
                   : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
               }`}
             >
-              Enable Alerts
+              {pushBusy ? 'Enabling...' : 'Enable Notifications'}
+            </button>
+          )}
+          {hasPushSub && pushDiag.permission === 'granted' && (
+            <button
+              type="button"
+              disabled={pushBusy}
+              onClick={handleSendTestPush}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 text-[11px] font-semibold transition cursor-pointer disabled:opacity-60 ${
+                isCyan
+                  ? 'hover:bg-cyan-50 dark:hover:bg-cyan-500/15 dark:text-cyan-300'
+                  : 'hover:bg-amber-50 dark:hover:bg-amber-500/15 dark:text-amber-300'
+              }`}
+              title="Send a real Web Push notification to test PC & mobile delivery"
+            >
+              <Send className="w-3 h-3" />
+              Test Push
             </button>
           )}
           <button
@@ -177,6 +225,23 @@ export const AfterCollegeReminderBar: React.FC<AfterCollegeReminderBarProps> = (
           </button>
         </div>
       </div>
+
+      {/* Helpful note when browser push is blocked, unsupported, or requires iOS Home Screen install */}
+      {pushDiag.needsIosHomeScreen && (
+        <p className="text-[11px] text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-xl px-2.5 py-1.5">
+          iPhone/iPad: tap Share → <strong>Add to Home Screen</strong> first, then open Kata from your Home Screen to enable Push Alerts.
+        </p>
+      )}
+      {!pushDiag.needsIosHomeScreen && !pushDiag.supported && (
+        <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-2.5 py-1.5">
+          Background Push requires Chrome, Edge, Firefox, or an installed HTTPS PWA.
+        </p>
+      )}
+      {pushDiag.supported && pushDiag.permission === 'denied' && (
+        <p className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-xl px-2.5 py-1.5">
+          Notifications are blocked for this site. Re-enable Notifications in browser site settings, then click Enable Notifications.
+        </p>
+      )}
 
       {/* Expandable Schedule Config Drawer */}
       {showScheduleConfig && (

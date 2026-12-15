@@ -4,8 +4,15 @@ import { exportDataAsJson, readJsonFile } from '../../utils/storage';
 import { getSupabaseConfig, setSupabaseConfig, clearSupabaseConfig, restoreDefaultSupabaseConfig, signInWithEmail, signUpWithEmail, signInWithGoogle, signOut, getSupabase, getCurrentAuthUser, getStoredAuthUser, resetPasswordForEmail, getAuthRedirectUrl } from '../../utils/supabase';
 import { performBackgroundPush, performInitialCloudSync, setSyncStatus } from '../../utils/cloudSync';
 import { soundEngine } from '../../utils/sound';
+import {
+  disableWebPushNotifications,
+  enableWebPushNotifications,
+  getActivePushSubscription,
+  getWebPushDiagnostics,
+  sendTestPushNotification,
+} from '../../utils/webPush';
 import { useForgeStore } from '../../store/useForgeStore';
-import { X, Moon, Sun, Bell, Volume2, Sparkles, Download, Upload, RefreshCw, Cloud, Shield, ShieldCheck, Check, LogOut, Key, CloudUpload, CloudDownload, Lock, AlertCircle, Copy, HelpCircle } from 'lucide-react';
+import { X, Moon, Sun, Bell, BellRing, Send, Volume2, Sparkles, Download, Upload, RefreshCw, Cloud, Shield, ShieldCheck, Check, LogOut, Key, CloudUpload, CloudDownload, Lock, AlertCircle, Copy, HelpCircle } from 'lucide-react';
 
 interface SettingsModalProps {
   onClose: () => void;
@@ -33,6 +40,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, currentMo
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authStatus, setAuthStatus] = useState<string | null>(null);
+  const [pushDiagnostics, setPushDiagnostics] = useState(() => getWebPushDiagnostics());
+  const [hasPushSubscription, setHasPushSubscription] = useState(false);
+  const [pushLoading, setPushLoading] = useState(false);
+  const [testPushLoading, setTestPushLoading] = useState(false);
+  const [pushNotice, setPushNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPushDiagnostics(getWebPushDiagnostics());
+    getActivePushSubscription().then((sub) => {
+      setHasPushSubscription(Boolean(sub));
+    });
+  }, []);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [copiedRedirect, setCopiedRedirect] = useState(false);
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(() => {
@@ -215,20 +234,59 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, currentMo
     addToast('Logged Out', 'You have been logged out of your account.', 'info');
   };
 
-  const requestNotificationPermission = async () => {
-    if ('Notification' in window) {
-      const perm = await Notification.requestPermission();
-      if (perm === 'granted') {
-        updateSettings({ notificationsEnabled: true });
-        addToast('Notifications Enabled', 'Kata will notify you of scheduled habits.', 'success');
-        new Notification('Kata • 習慣', {
-          body: 'Notifications active! Your personal command center is ready.',
-          icon: '/icon.svg'
-        });
+  const handleToggleWebPush = async () => {
+    setPushLoading(true);
+    setPushNotice(null);
+    try {
+      if (hasPushSubscription && pushDiagnostics.permission === 'granted') {
+        const res = await disableWebPushNotifications();
+        if (res.ok) {
+          setHasPushSubscription(false);
+          updateSettings({ notificationsEnabled: false });
+          addToast('Notifications Disabled', 'This device was unsubscribed from Web Push alerts.', 'info');
+        } else {
+          setPushNotice(res.error || 'Could not disable push notifications.');
+        }
       } else {
-        updateSettings({ notificationsEnabled: false });
-        addToast('Permission Denied', 'Browser notification permission was not granted.', 'badge');
+        const res = await enableWebPushNotifications();
+        setPushDiagnostics(getWebPushDiagnostics());
+        if (res.ok) {
+          setHasPushSubscription(true);
+          updateSettings({ notificationsEnabled: true });
+          const devText =
+            res.deviceCount && res.deviceCount > 1
+              ? `Synced across ${res.deviceCount} devices.`
+              : 'This device is now registered for background alerts.';
+          setPushNotice(devText);
+          addToast('Push Notifications Enabled', devText, 'success');
+        } else {
+          updateSettings({ notificationsEnabled: false });
+          setPushNotice(res.error || 'Could not enable push notifications.');
+          addToast('Notifications Not Enabled', res.error || 'Permission not granted.', 'badge');
+        }
       }
+    } finally {
+      setPushLoading(false);
+    }
+  };
+
+  const handleSendTestPush = async () => {
+    setTestPushLoading(true);
+    setPushNotice(null);
+    try {
+      const res = await sendTestPushNotification();
+      if (res.ok) {
+        const msg = `Test alert delivered to ${res.sent ?? 0} device(s)${
+          res.pruned ? ` (${res.pruned} stale device removed)` : ''
+        }.`;
+        setPushNotice(msg);
+        addToast('Test Notification Sent', msg, 'success');
+      } else {
+        setPushNotice(res.error || 'Failed to send test push.');
+        addToast('Test Push Failed', res.error || 'Enable notifications first.', 'badge');
+      }
+    } finally {
+      setTestPushLoading(false);
     }
   };
 
@@ -339,23 +397,88 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, currentMo
               />
             </div>
 
-            {/* Browser Notifications & After-College Reminder Schedule */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 min-w-0">
-                <Bell className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
-                <div className="min-w-0">
-                  <span className="block">After-College Task &amp; Reminder Alerts</span>
-                  <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 block">
-                    College Quiet: {settings.reminderSystem?.collegeStartTime || '09:20'} – {settings.reminderSystem?.collegeEndTime || '16:10'} • Daily Alert @ {settings.reminderSystem?.dailyReminderTime || '16:10'}
-                  </span>
+            {/* Cross-Device Web Push Notifications & After-College Reminder Schedule */}
+            <div className="pt-2 border-t border-slate-200 dark:border-white/10 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 min-w-0">
+                  {hasPushSubscription && pushDiagnostics.permission === 'granted' ? (
+                    <BellRing className="w-4 h-4 text-emerald-500 dark:text-emerald-400 shrink-0" />
+                  ) : (
+                    <Bell className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />
+                  )}
+                  <div className="min-w-0">
+                    <span className="block font-semibold text-slate-800 dark:text-slate-200">
+                      Cross-Device Push Notifications (PC &amp; Mobile PWA)
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 block">
+                      College Quiet: {settings.reminderSystem?.collegeStartTime || '09:20'} – {settings.reminderSystem?.collegeEndTime || '16:10'} • Daily Alert @ {settings.reminderSystem?.dailyReminderTime || '16:10'}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={pushLoading}
+                    onClick={handleToggleWebPush}
+                    className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer disabled:opacity-60 ${
+                      hasPushSubscription && pushDiagnostics.permission === 'granted'
+                        ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-amber-100 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25 border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-300'
+                    }`}
+                  >
+                    {pushLoading
+                      ? 'Saving...'
+                      : hasPushSubscription && pushDiagnostics.permission === 'granted'
+                      ? 'Push Active (Disable)'
+                      : 'Enable Notifications'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={testPushLoading || !hasPushSubscription || pushDiagnostics.permission !== 'granted'}
+                    onClick={handleSendTestPush}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-white/5 hover:bg-slate-300 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                    title="Send a test Web Push to all your subscribed devices"
+                  >
+                    <Send className="w-3 h-3" />
+                    {testPushLoading ? 'Sending...' : 'Send Test Notification'}
+                  </button>
                 </div>
               </div>
-              <button
-                onClick={requestNotificationPermission}
-                className="px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-500/10 hover:bg-amber-200 dark:hover:bg-amber-500/20 border border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-xs font-semibold transition shrink-0"
-              >
-                {settings.notificationsEnabled ? 'Active' : 'Enable'}
-              </button>
+
+              {/* Helpful diagnostic guidance for blocked / unsupported / iOS Safari states */}
+              {pushDiagnostics.needsIosHomeScreen && (
+                <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-[11px] text-cyan-700 dark:text-cyan-300 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    iOS Safari requires installing Kata first: tap <strong>Share</strong> →{' '}
+                    <strong>Add to Home Screen</strong>, then open the installed app to turn on notifications.
+                  </span>
+                </div>
+              )}
+
+              {!pushDiagnostics.needsIosHomeScreen && !pushDiagnostics.supported && (
+                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Web Push is not supported in this browser context. Open Kata in Chrome, Edge, Firefox, or an installed PWA on HTTPS.
+                  </span>
+                </div>
+              )}
+
+              {pushDiagnostics.supported && pushDiagnostics.permission === 'denied' && (
+                <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-[11px] text-rose-700 dark:text-rose-300 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Notifications are blocked in your browser settings. Allow notifications for this site in your browser site permissions, then click <strong>Enable Notifications</strong>.
+                  </span>
+                </div>
+              )}
+
+              {pushNotice && (
+                <p className="text-[11px] font-mono text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-black/30 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10">
+                  {pushNotice}
+                </p>
+              )}
             </div>
           </div>
 

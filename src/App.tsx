@@ -89,6 +89,15 @@ export const App: React.FC = () => {
 
   // Automatically check and pull latest cloud data on startup + listen for OAuth & recovery events
   useEffect(() => {
+    // Support notification deep-links like /?view=habits opening directly to the Kata habit list
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('view') === 'habits') {
+        setCurrentMode('kata');
+        setActiveTab('dashboard');
+      }
+    }
+
     performInitialCloudSync();
 
     // Check if user arrived via recovery link in URL hash

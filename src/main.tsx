@@ -80,12 +80,12 @@ class ErrorBoundary extends React.Component<
   }
 }
 
-// Unregister any legacy service workers and clear stale caches
+// Register the Kata PWA & Web Push service worker without requesting notification permissions automatically
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then((registrations) => {
-    for (const registration of registrations) {
-      registration.unregister();
-    }
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+      console.warn('[Kata SW] Registration failed:', err);
+    });
   });
 }
 
