@@ -325,27 +325,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, currentMo
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-xl p-5 sm:p-6 md:p-8 rounded-3xl bg-white dark:bg-[#121722] border border-slate-200 dark:border-white/10 shadow-2xl text-slate-900 dark:text-slate-100 my-auto max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-xl p-5 sm:p-6 md:p-8 rounded-[28px] bg-white dark:bg-[#1e172a]/95 backdrop-blur-2xl border border-black/10 dark:border-white/15 shadow-2xl text-[#1f172b] dark:text-[#f7f5fb] my-auto max-h-[92vh] overflow-y-auto">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 sm:top-5 sm:right-5 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 text-[#5c5070] hover:text-[#1f172b] dark:text-white/60 dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h2 className="text-xl md:text-2xl font-display font-black text-slate-900 dark:text-white mb-2">
-          System Settings • 設定
+        <span className="micro-label text-[#5c5070] dark:text-white/50 block">
+          PREFERENCES &amp; CLOUD
+        </span>
+        <h2 className="font-editorial text-2xl md:text-3xl font-medium text-[#1f172b] dark:text-[#f7f5fb] mb-1">
+          System Settings
         </h2>
-        <p className="text-xs text-slate-600 dark:text-slate-400 mb-6">
-          Preferences, audio, particle effects, backup, and optional cloud sync
+        <p className="text-xs text-[#5c5070] dark:text-white/60 mb-6">
+          Theme, anime chime, sakura petals, cross-device push notifications, and cloud sync
         </p>
 
-        <div className="space-y-6 text-xs">
+        <div className="space-y-5 text-xs">
           
           {/* Toggles */}
-          <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-white/5 space-y-3">
-            <h3 className="font-display font-bold text-slate-900 dark:text-white text-sm">Experience & Feedback</h3>
+          <div className="p-4 rounded-[22px] bg-black/[0.03] dark:bg-white/[0.06] border border-black/10 dark:border-white/12 space-y-3.5">
+            <h3 className="font-editorial text-lg font-medium text-[#1f172b] dark:text-[#f7f5fb]">Experience &amp; Atmosphere</h3>
 
             {/* Dark / Light Theme */}
             <div className="flex items-center justify-between">
@@ -425,10 +428,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, currentMo
                     type="button"
                     disabled={pushLoading}
                     onClick={handleToggleWebPush}
-                    className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer disabled:opacity-60 ${
+                    className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition cursor-pointer disabled:opacity-60 ${
                       hasPushSubscription && pushDiagnostics.permission === 'granted'
-                        ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                        : 'bg-amber-100 dark:bg-amber-500/15 hover:bg-amber-200 dark:hover:bg-amber-500/25 border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-300'
+                        ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/35 text-emerald-700 dark:text-[#d6e2c6]'
+                        : 'cream-pill border-transparent'
                     }`}
                   >
                     {pushLoading
@@ -441,7 +444,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, currentMo
                     type="button"
                     disabled={testPushLoading || !hasPushSubscription || pushDiagnostics.permission !== 'granted'}
                     onClick={handleSendTestPush}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-white/5 hover:bg-slate-300 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.15] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-[#f7f5fb] text-xs font-semibold transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                     title="Send a test Web Push to all your subscribed devices"
                   >
                     <Send className="w-3 h-3" />

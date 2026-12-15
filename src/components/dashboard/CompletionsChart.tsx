@@ -45,37 +45,27 @@ export const CompletionsChart: React.FC = () => {
   const areaD = `${pathD} L ${points[points.length - 1].x} ${chartHeight - paddingY} L ${points[0].x} ${chartHeight - paddingY} Z`;
 
   return (
-    <div className="rounded-3xl glass-card p-4 sm:p-6 border border-white/5 space-y-4 relative overflow-hidden">
-      {/* Background Anime Kanwa / Translucent Japanese Watermark with Ambient Glow */}
-      <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
-        <div className="absolute -right-4 -bottom-6 text-9xl font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
-          軌跡
-        </div>
-        {/* Ambient subtle light glow behind kanji */}
-        <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-cyan-500/20 dark:bg-cyan-400/15 blur-3xl pointer-events-none" />
-      </div>
-
+    <div className="rounded-[26px] glass-card p-5 sm:p-6 space-y-4 relative overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-700 dark:text-cyan-400">
+          <div className="p-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-[#ebe9d8]">
             <TrendingUp className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm sm:text-base font-display font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-              <span>14-Day Completion History</span>
-              <span className="hidden sm:inline text-xs font-normal text-slate-400">• 軌跡</span>
+            <h2 className="font-editorial text-xl font-medium text-[#1f172b] dark:text-[#f7f5fb]">
+              14-Day Rhythm
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Track your daily consistency over the past 2 weeks
+            <p className="text-xs text-[#5c5070] dark:text-white/55">
+              Daily consistency across the past two weeks
             </p>
           </div>
         </div>
 
         {/* Quick Average */}
         <div className="flex items-center gap-3 text-xs">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            <span>Avg: <strong className="text-slate-900 dark:text-white font-mono">{(data.reduce((a, b) => a + b.count, 0) / data.length).toFixed(1)}</strong>/day</span>
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.07] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-white/80">
+            <Sparkles className="w-3.5 h-3.5 text-[#5c5070] dark:text-[#ebe9d8]" />
+            <span>Avg: <strong className="font-mono">{(data.reduce((a, b) => a + b.count, 0) / data.length).toFixed(1)}</strong>/day</span>
           </div>
         </div>
       </div>
@@ -88,14 +78,14 @@ export const CompletionsChart: React.FC = () => {
         >
           <defs>
             <linearGradient id="areaGlowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#00f2fe" stopOpacity="0.32" />
-              <stop offset="60%" stopColor="#00f2fe" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#00f2fe" stopOpacity="0" />
+              <stop offset="0%" stopColor="#d6e2c6" stopOpacity="0.34" />
+              <stop offset="65%" stopColor="#ebe9d8" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#ebe9d8" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#00f2fe" />
-              <stop offset="60%" stopColor="#00e5a3" />
-              <stop offset="100%" stopColor="#ff6b8b" />
+              <stop offset="0%" stopColor="#c4b5fd" />
+              <stop offset="55%" stopColor="#d6e2c6" />
+              <stop offset="100%" stopColor="#ebe9d8" />
             </linearGradient>
             <filter id="neonBlur" x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="3.5" result="coloredBlur" />
@@ -157,10 +147,10 @@ export const CompletionsChart: React.FC = () => {
                     y1={paddingY}
                     x2={pt.x}
                     y2={chartHeight - paddingY}
-                    stroke="#00f2fe"
+                    stroke="#ebe9d8"
                     strokeWidth="1.5"
                     strokeDasharray="2 2"
-                    opacity="0.6"
+                    opacity="0.65"
                   />
                 )}
 
@@ -170,7 +160,7 @@ export const CompletionsChart: React.FC = () => {
                     cx={pt.x}
                     cy={pt.y}
                     r="10"
-                    fill="rgba(0, 242, 254, 0.25)"
+                    fill="rgba(235, 233, 216, 0.25)"
                     className="animate-ping"
                   />
                 )}
@@ -181,8 +171,8 @@ export const CompletionsChart: React.FC = () => {
                   cy={pt.y}
                   r={isHovered || isSelected ? '6' : '4'}
                   fill="currentColor"
-                  className="text-white dark:text-[#0a0d14]"
-                  stroke={isSelected ? '#00f2fe' : '#00e5a3'}
+                  className="text-[#f7f5fb] dark:text-[#191422]"
+                  stroke={isSelected ? '#ebe9d8' : '#d6e2c6'}
                   strokeWidth="2.5"
                 />
 
@@ -192,7 +182,7 @@ export const CompletionsChart: React.FC = () => {
                   y={chartHeight - 6}
                   textAnchor="middle"
                   fontSize="9.5"
-                  fill={isSelected ? '#0284c7' : '#64748b'}
+                  fill={isSelected ? '#ebe9d8' : '#9486ad'}
                   fontWeight={isSelected ? '700' : '500'}
                   fontFamily="'JetBrains Mono', monospace"
                 >

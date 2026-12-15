@@ -104,17 +104,17 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-lg p-5 sm:p-6 rounded-3xl bg-[#121722] border border-white/10 shadow-2xl text-slate-100 my-auto max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-lg p-5 sm:p-6 rounded-[28px] bg-white dark:bg-[#1e172a]/95 backdrop-blur-2xl border border-black/10 dark:border-white/15 shadow-2xl text-[#1f172b] dark:text-[#f7f5fb] my-auto max-h-[92vh] overflow-y-auto">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 sm:top-5 sm:right-5 text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-white/10 transition cursor-pointer"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 text-[#5c5070] dark:text-white/60 hover:text-[#1f172b] dark:hover:text-white p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h2 className="text-xl font-display font-bold text-white mb-4 flex items-center gap-2">
-          {initialHabit ? 'Edit Habit Protocol' : 'Create New Habit • 新規習慣'}
+        <h2 className="font-editorial text-2xl font-medium text-[#1f172b] dark:text-[#f7f5fb] mb-4 flex items-center gap-2">
+          {initialHabit ? 'Edit Habit Ritual' : 'Create New Habit'}
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">

@@ -48,34 +48,34 @@ export const MomentumRings: React.FC = () => {
       title: 'Monthly Goal',
       kanji: '月間達成',
       percentage: monthlyPercent,
-      valueText: `${monthCompletionsCount} of ${totalMonthlyGoal} habits`,
+      valueText: `${monthCompletionsCount} of ${totalMonthlyGoal} rituals`,
       icon: Target,
-      color: '#00f2fe',
+      color: '#ebe9d8',
       gradientId: 'grad-monthly',
-      strokeColors: ['#00f2fe', '#4facfe'],
-      glowClass: 'shadow-glow-cyan',
+      strokeColors: ['#ebe9d8', '#d6e2c6'],
+      glowClass: 'shadow-glow-cream',
     },
     {
-      title: "Today's Habits",
+      title: "Today's Rituals",
       kanji: '本日達成',
       percentage: normalizedPercent,
       valueText: `${scheduledToday.filter(h => currentDayLog.completedHabitIds.includes(h.id)).length} of ${scheduledToday.length} done`,
       icon: Activity,
-      color: '#00e5a3',
+      color: '#d6e2c6',
       gradientId: 'grad-normalized',
-      strokeColors: ['#00e5a3', '#10b981'],
+      strokeColors: ['#d6e2c6', '#ebe9d8'],
       glowClass: 'shadow-glow-mint',
     },
     {
-      title: '3-Day Consistency',
+      title: '3-Day Rhythm',
       kanji: '三日勢',
       percentage: momentumPercent,
       valueText: `${momentumPercent}% average`,
       icon: Flame,
-      color: '#ff6b8b',
+      color: '#c4b5fd',
       gradientId: 'grad-momentum',
-      strokeColors: ['#ff6b8b', '#f43f5e'],
-      glowClass: 'shadow-glow-coral',
+      strokeColors: ['#c4b5fd', '#ebe9d8'],
+      glowClass: 'shadow-glow-purple',
     },
   ];
 
@@ -89,44 +89,25 @@ export const MomentumRings: React.FC = () => {
         return (
           <div
             key={item.title}
-            className="rounded-2xl glass-card p-5 border border-white/5 flex items-center justify-between relative overflow-hidden"
+            className="rounded-[24px] glass-card p-5 flex items-center justify-between relative overflow-hidden"
           >
-            {/* Background Translucent Japanese Kanji Watermark */}
-            <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
-              <div className="absolute -right-2 -bottom-4 text-7xl font-display font-black text-slate-900/[0.04] dark:text-white/[0.025] select-none leading-none">
-                {item.kanji}
-              </div>
-            </div>
-
-            {/* Ambient subtle glow */}
-            <div
-              className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full blur-2xl opacity-20 pointer-events-none"
-              style={{ backgroundColor: item.color }}
-            />
-
             <div className="space-y-1 relative z-10">
               <div className="flex items-center gap-2">
-                <div
-                  className="p-1.5 rounded-lg border border-white/10"
-                  style={{ backgroundColor: `${item.color}15`, color: item.color }}
-                >
+                <div className="p-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-[#ebe9d8]">
                   <IconComponent className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  <h3 className="micro-label text-[#5c5070] dark:text-white/60">
                     {item.title}
                   </h3>
-                  <span className="text-[10px] font-display text-slate-500 dark:text-slate-400">
-                    {item.kanji}
-                  </span>
                 </div>
               </div>
 
               <div className="pt-2">
-                <span className="text-2xl font-display font-extrabold text-slate-900 dark:text-white">
+                <span className="font-editorial text-3xl font-medium text-[#1f172b] dark:text-[#f7f5fb] tabular-nums">
                   {item.percentage}%
                 </span>
-                <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] font-mono text-[#5c5070] dark:text-white/55 mt-0.5">
                   {item.valueText}
                 </p>
               </div>

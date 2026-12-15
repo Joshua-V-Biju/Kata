@@ -48,30 +48,20 @@ export const DailyQuoteModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      {/* Outer Glow Halo */}
-      <div className="relative w-full max-w-lg rounded-3xl bg-[#0d121c] border-2 border-rose-500/40 shadow-[0_0_50px_rgba(244,63,94,0.25)] overflow-hidden">
-        
-        {/* Japanese Background Watermark */}
-        <div className="absolute -right-4 -bottom-6 text-9xl font-display font-black text-white/[0.03] select-none pointer-events-none leading-none">
-          {currentQuote.kanji || '鉄則'}
-        </div>
-
-        {/* Ambient Top Glow Line */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-rose-500 via-amber-500 to-cyan-400" />
-
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in">
+      <div className="relative w-full max-w-lg rounded-[28px] bg-white dark:bg-[#1e172a]/95 backdrop-blur-2xl border border-black/10 dark:border-white/15 shadow-2xl overflow-hidden text-[#1f172b] dark:text-[#f7f5fb]">
         <div className="p-6 sm:p-8 space-y-6 relative z-10">
           
           {/* Header Bar */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-mono font-bold tracking-wider uppercase">
-              <Flame className="w-3.5 h-3.5 text-rose-400 fill-rose-400 animate-pulse" />
-              <span>DAILY IRON MANDATE • 今日の鉄則</span>
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.08] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-[#ebe9d8] text-[10px] font-mono font-semibold tracking-wider uppercase">
+              <Flame className="w-3.5 h-3.5" />
+              <span>DAILY MANDATE • {currentQuote.kanji || '鉄則'}</span>
             </div>
 
             <button
               onClick={() => closeDailyQuoteModal(true)}
-              className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition"
+              className="p-1.5 rounded-full text-[#5c5070] dark:text-white/60 hover:text-[#1f172b] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
               title="Close for today"
             >
               <X className="w-5 h-5" />

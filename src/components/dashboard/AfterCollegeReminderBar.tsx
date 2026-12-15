@@ -136,23 +136,19 @@ export const AfterCollegeReminderBar: React.FC<AfterCollegeReminderBarProps> = (
   };
 
   return (
-    <div className="rounded-2xl bg-slate-100/90 dark:bg-black/35 border border-slate-200 dark:border-white/10 p-3 space-y-2.5">
+    <div className="rounded-[22px] bg-black/[0.03] dark:bg-white/[0.06] border border-black/10 dark:border-white/14 p-3.5 space-y-2.5 backdrop-blur-xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <div className={`p-1.5 rounded-xl shrink-0 ${
             !remConfig.enabled
-              ? 'bg-slate-200 dark:bg-white/5 text-slate-500'
-              : inCollegeHours
-              ? 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400'
-              : isCyan
-              ? 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-400'
-              : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+              ? 'bg-black/5 dark:bg-white/5 text-[#5c5070] dark:text-white/50'
+              : 'bg-black/[0.05] dark:bg-white/[0.1] text-[#1f172b] dark:text-[#ebe9d8]'
           }`}>
             {inCollegeHours ? <GraduationCap className="w-4 h-4" /> : <BellRing className="w-4 h-4" />}
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-display font-bold text-slate-900 dark:text-white">
+              <span className="text-xs font-semibold text-[#1f172b] dark:text-[#f7f5fb]">
                 {!remConfig.enabled
                   ? 'After-College Alerts Paused'
                   : snoozeMinsLeft > 0
@@ -164,7 +160,7 @@ export const AfterCollegeReminderBar: React.FC<AfterCollegeReminderBarProps> = (
                   : `Next Alert After ${formatTime12h(remConfig.collegeEndTime)}`}
               </span>
             </div>
-            <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+            <p className="text-[11px] font-mono text-[#5c5070] dark:text-white/55">
               {!remConfig.enabled
                 ? 'Turn on to auto-remind tasks & reminders daily'
                 : inCollegeHours
@@ -182,11 +178,7 @@ export const AfterCollegeReminderBar: React.FC<AfterCollegeReminderBarProps> = (
               type="button"
               disabled={pushBusy}
               onClick={handleEnableNotifications}
-              className={`px-2.5 py-1 rounded-xl font-bold text-[11px] transition cursor-pointer shadow-sm disabled:opacity-60 ${
-                isCyan
-                  ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'
-                  : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-              }`}
+              className="px-3 py-1 rounded-full cream-pill font-semibold text-[11px] transition cursor-pointer disabled:opacity-60"
             >
               {pushBusy ? 'Enabling...' : 'Enable Notifications'}
             </button>
@@ -196,11 +188,7 @@ export const AfterCollegeReminderBar: React.FC<AfterCollegeReminderBarProps> = (
               type="button"
               disabled={pushBusy}
               onClick={handleSendTestPush}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 text-[11px] font-semibold transition cursor-pointer disabled:opacity-60 ${
-                isCyan
-                  ? 'hover:bg-cyan-50 dark:hover:bg-cyan-500/15 dark:text-cyan-300'
-                  : 'hover:bg-amber-50 dark:hover:bg-amber-500/15 dark:text-amber-300'
-              }`}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.08] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-[#ebe9d8] text-[11px] font-semibold transition cursor-pointer disabled:opacity-60 hover:bg-black/[0.08] dark:hover:bg-white/[0.15]"
               title="Send a real Web Push notification to test PC & mobile delivery"
             >
               <Send className="w-3 h-3" />

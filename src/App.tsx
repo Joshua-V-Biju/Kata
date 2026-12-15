@@ -23,6 +23,9 @@ import { DailyQuestsCard } from './components/dashboard/DailyQuestsCard';
 import { TodayTasksCard } from './components/dashboard/TodayTasksCard';
 import { RemindersCard } from './components/dashboard/RemindersCard';
 import { TodayHabitsList } from './components/dashboard/TodayHabitsList';
+import { VisionBentoGrid } from './components/dashboard/VisionBentoGrid';
+import { CategorizedHabitsSection } from './components/dashboard/CategorizedHabitsSection';
+import { EnergyRulerCard } from './components/dashboard/EnergyRulerCard';
 import { MonthlyGrid } from './components/tracker/MonthlyGrid';
 import { WeeklyTimetable } from './components/planner/WeeklyTimetable';
 import { VoltronSprintModal } from './components/planner/VoltronSprintModal';
@@ -94,7 +97,7 @@ export const App: React.FC = () => {
       const params = new URLSearchParams(window.location.search);
       if (params.get('view') === 'habits') {
         setCurrentMode('kata');
-        setActiveTab('dashboard');
+        setActiveTab('today');
       }
     }
 
@@ -213,8 +216,8 @@ export const App: React.FC = () => {
     <div
       className={`min-h-screen relative flex flex-col overflow-x-hidden transition-colors duration-300 ${
         settings.theme === 'light' && currentMode !== 'forge'
-          ? 'light bg-[#f4f6fb] text-slate-800'
-          : 'dark bg-[#0f1219] text-slate-200'
+          ? 'light bg-[#f5f3fa] text-[#1f172b]'
+          : 'dark bg-transparent text-[#f7f5fb]'
       } ${currentMode === 'forge' ? 'forge-theme !bg-[#111318] !text-slate-200' : ''}`}
     >
       
@@ -248,13 +251,24 @@ export const App: React.FC = () => {
 
       {/* Navigation Bar */}
       {currentMode === 'kata' ? (
-        <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
+        <Navigation
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          onOpenSettings={() => setShowSettings(true)}
+          onOpenHabitManager={() => setShowHabitManager(true)}
+        />
       ) : (
         <ForgeNavigation activeTab={forgeTab} onTabChange={setForgeTab} />
       )}
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 relative z-10 pb-8 md:pb-12">
+      {/* Main Content Area (padded for desktop floating sidebar & mobile bottom dock in Kata mode) */}
+      <main
+        className={`flex-1 max-w-7xl w-full mx-auto py-4 sm:py-6 relative z-10 ${
+          currentMode === 'kata'
+            ? 'px-3 sm:px-6 md:pl-24 lg:pl-28 md:pr-8 pb-28 md:pb-12'
+            : 'px-3 sm:px-6 lg:px-8 pb-8 md:pb-12'
+        }`}
+      >
         
         {/* ================================================================= */}
         {/* KATA MODE SCREENS                                                 */}
@@ -263,16 +277,9 @@ export const App: React.FC = () => {
           <>
             {activeTab === 'dashboard' && (
               <div className="space-y-6 animate-fade-in">
-                {/* Daily Heavy Motivation Mandate Banner */}
-                <DailyQuoteBanner />
-
-                {/* Hero Card */}
+                <VisionBentoGrid onNavigateTab={(tab) => setActiveTab(tab)} />
                 <HeroCard />
-
-                {/* Three Progress Rings */}
                 <MomentumRings />
-
-                {/* Glowing Line Chart & Daily Trials Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   <div className="lg:col-span-2">
                     <CompletionsChart />
@@ -281,18 +288,64 @@ export const App: React.FC = () => {
                     <DailyQuestsCard />
                   </div>
                 </div>
+              </div>
+            )}
 
-                {/* Daily Tasks & Active Reminders Area */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-                  <TodayTasksCard />
-                  <RemindersCard />
-                </div>
-
-                {/* Today's Habits Large Tappable Cards */}
+            {activeTab === 'today' && (
+              <div className="space-y-6 animate-fade-in">
+                <DailyQuoteBanner />
                 <TodayHabitsList
                   onOpenHabitManager={() => setShowHabitManager(true)}
                   onOpenHabitForm={() => setShowHabitForm(true)}
                 />
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  <div className="lg:col-span-7">
+                    <TodayTasksCard />
+                  </div>
+                  <div className="lg:col-span-5">
+                    <EnergyRulerCard />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'habits' && (
+              <div className="space-y-6 animate-fade-in">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span className="micro-label text-[#5c5070] dark:text-white/55 block">
+                      WEEKLY CONSISTENCY BY CATEGORY
+                    </span>
+                    <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#1f172b] dark:text-[#f7f5fb]">
+                      Your Habits
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowHabitManager(true)}
+                      className="px-4 py-2 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] border border-black/10 dark:border-white/15 text-xs font-medium cursor-pointer"
+                    >
+                      Manage Habits
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowHabitForm(true)}
+                      className="px-4 py-2 rounded-full cream-pill text-xs font-semibold cursor-pointer"
+                    >
+                      + New Habit
+                    </button>
+                  </div>
+                </div>
+
+                <CategorizedHabitsSection onOpenHabitForm={() => setShowHabitForm(true)} />
+              </div>
+            )}
+
+            {activeTab === 'todo' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start animate-fade-in">
+                <TodayTasksCard />
+                <RemindersCard />
               </div>
             )}
 

@@ -4,32 +4,47 @@
 
 @layer base {
   :root {
-    --bg-base: #0f1219;
-    --card-base: #161a24;
-    --text-primary: #e2e8f0;
-    --text-secondary: #94a3b8;
-    --border-subtle: rgba(255, 255, 255, 0.07);
+    --bg-base: #191422;
+    --bg-mid: #241d31;
+    --card-base: rgba(255, 255, 255, 0.07);
+    --text-primary: #f7f5fb;
+    --text-secondary: rgba(247, 245, 251, 0.6);
+    --border-subtle: rgba(255, 255, 255, 0.14);
+    --cream-accent: #ebe9d8;
+    --sage-accent: #d6e2c6;
   }
 
   html.light, .light {
-    --bg-base: #f4f6fb;
-    --card-base: #ffffff;
-    --text-primary: #0f172a;
-    --text-secondary: #64748b;
-    --border-subtle: rgba(0, 0, 0, 0.08);
+    --bg-base: #f5f3fa;
+    --bg-mid: #ebe6f4;
+    --card-base: rgba(255, 255, 255, 0.88);
+    --text-primary: #1f172b;
+    --text-secondary: #5c5070;
+    --border-subtle: rgba(45, 31, 70, 0.11);
+    --cream-accent: #241d31;
+    --sage-accent: #4c6444;
   }
 
   body {
     background-color: var(--bg-base);
+    background-image:
+      radial-gradient(ellipse at 18% 12%, rgba(92, 68, 128, 0.44) 0%, transparent 56%),
+      radial-gradient(ellipse at 85% 84%, rgba(68, 52, 98, 0.36) 0%, transparent 56%),
+      linear-gradient(155deg, #191422 0%, #241d31 55%, #191422 100%);
+    background-attachment: fixed;
     color: var(--text-primary);
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    transition: background-color 0.25s ease, color 0.25s ease;
     overflow-x: hidden;
   }
 
   html.light body {
-    background-color: #f4f6fb !important;
-    color: #0f172a !important;
+    background-color: #f5f3fa !important;
+    background-image:
+      radial-gradient(ellipse at 18% 12%, rgba(196, 181, 226, 0.35) 0%, transparent 58%),
+      radial-gradient(ellipse at 84% 86%, rgba(214, 226, 198, 0.32) 0%, transparent 58%),
+      linear-gradient(155deg, #f7f5fc 0%, #efebf7 55%, #f5f3fa 100%) !important;
+    color: #1f172b !important;
   }
 
   /* Improve touch responsiveness on mobile: eliminate 300ms tap delay & blue flash */
@@ -57,96 +72,128 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.16);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(235, 233, 216, 0.36);
   }
 
   html.light ::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.18);
+    background: rgba(31, 23, 43, 0.2);
   }
 }
 
-/* Glass Panels & Cards (Dark Mode Defaults) */
+/* Editorial Typography & Micro Helpers */
+.font-editorial {
+  font-family: 'Newsreader', Georgia, serif;
+}
+
+.micro-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.cream-pill {
+  background-color: #ebe9d8;
+  color: #191422;
+  box-shadow: 0 0 22px rgba(235, 233, 216, 0.25);
+}
+
+.light .cream-pill,
+html.light .cream-pill {
+  background-color: #241d31;
+  color: #f5f2e8;
+  box-shadow: 0 6px 18px rgba(36, 29, 49, 0.2);
+}
+
+/* Frosted Twilight Glass Panels & Cards */
 .glass-panel {
-  background: rgba(18, 23, 34, 0.8);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px rgba(8, 5, 18, 0.38);
 }
 
 .glass-card {
-  background: linear-gradient(135deg, rgba(25, 32, 48, 0.65) 0%, rgba(15, 20, 30, 0.8) 100%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.25);
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.05) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 12px 36px -8px rgba(10, 6, 22, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.24);
   transform: translateY(-1px);
+  box-shadow:
+    0 16px 42px -10px rgba(8, 5, 18, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 /* ========================================================================== */
-/* LIGHT MODE STYLING                                                         */
+/* CRISP LIGHT MODE STYLING (Lavender-Alabaster Editorial)                    */
 /* ========================================================================== */
 
 .light .glass-panel, html.light .glass-panel {
-  background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
-  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.04) !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(36, 29, 49, 0.1) !important;
+  box-shadow: 0 12px 34px rgba(36, 29, 49, 0.08) !important;
 }
 
 .light .glass-card, html.light .glass-card {
-  background: #ffffff !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.04) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(36, 29, 49, 0.1) !important;
+  box-shadow: 0 8px 26px -6px rgba(36, 29, 49, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 
 .light .glass-card:hover, html.light .glass-card:hover {
-  border-color: rgba(0, 0, 0, 0.16) !important;
-  box-shadow: 0 6px 20px 0 rgba(0, 0, 0, 0.07) !important;
+  border-color: rgba(36, 29, 49, 0.2) !important;
+  box-shadow: 0 14px 32px -8px rgba(36, 29, 49, 0.12) !important;
 }
 
-/* Light Mode Typography (Card Titles & Labels) */
-.light h1:not(.keep-white),
-.light h2:not(.keep-white),
-.light h3:not(.keep-white),
+/* Light Mode Typography */
 .light .header-title,
 html.light h1:not(.keep-white),
 html.light h2:not(.keep-white),
 html.light h3:not(.keep-white),
 html.light .header-title {
-  color: #0f172a !important;
+  color: #1f172b !important;
 }
 
+.light .text-\[\#f7f5fb\]:not(.keep-white),
+html.light .text-\[\#f7f5fb\]:not(.keep-white),
 .light .text-slate-100:not(.keep-white),
 html.light .text-slate-100:not(.keep-white) {
-  color: #0f172a !important;
+  color: #1f172b !important;
 }
 
 .light .text-slate-200:not(.keep-white),
 html.light .text-slate-200:not(.keep-white) {
-  color: #1e293b !important;
+  color: #2b213a !important;
 }
 
 .light .text-slate-300:not(.keep-white),
 html.light .text-slate-300:not(.keep-white) {
-  color: #334155 !important;
+  color: #463a5c !important;
 }
 
 .light .text-slate-400,
 html.light .text-slate-400 {
-  color: #64748b !important;
+  color: #63557a !important;
 }
 
-/* Light Mode Surfaces & Cards */
+/* Light Mode Surfaces & Modal Containers */
 .light .progress-track,
 html.light .progress-track,
 .light .bg-slate-900,
@@ -155,7 +202,7 @@ html.light .bg-slate-900,
 html.light .bg-slate-800,
 .light .bg-slate-950,
 html.light .bg-slate-950 {
-  background-color: #e2e8f0 !important;
+  background-color: #ece8f4 !important;
 }
 
 .light .bg-slate-900\/20,
@@ -174,8 +221,8 @@ html.light .bg-slate-900\/60,
 html.light .bg-slate-900\/70,
 html.light .bg-slate-900\/80,
 html.light .bg-slate-900\/90 {
-  background-color: #f1f5f9 !important;
-  border-color: rgba(0, 0, 0, 0.08) !important;
+  background-color: rgba(36, 29, 49, 0.045) !important;
+  border-color: rgba(36, 29, 49, 0.09) !important;
 }
 
 .light .bg-black\/20,
@@ -188,16 +235,15 @@ html.light .bg-black\/30,
 html.light .bg-black\/40,
 html.light .bg-black\/50,
 html.light .bg-black\/60 {
-  background-color: #f8fafc !important;
-  border-color: rgba(0, 0, 0, 0.08) !important;
+  background-color: rgba(36, 29, 49, 0.035) !important;
+  border-color: rgba(36, 29, 49, 0.09) !important;
 }
 
-/* Eliminate dark brown / green / red muddy dark tints in light mode */
 .light .bg-amber-950\/20,
 .light .bg-amber-950\/15,
 html.light .bg-amber-950\/20,
 html.light .bg-amber-950\/15 {
-  background-color: rgba(245, 158, 11, 0.08) !important;
+  background-color: rgba(245, 158, 11, 0.09) !important;
   border-color: rgba(245, 158, 11, 0.25) !important;
 }
 
@@ -205,7 +251,7 @@ html.light .bg-amber-950\/15 {
 .light .bg-emerald-950\/15,
 html.light .bg-emerald-950\/20,
 html.light .bg-emerald-950\/15 {
-  background-color: rgba(16, 185, 129, 0.08) !important;
+  background-color: rgba(16, 185, 129, 0.09) !important;
   border-color: rgba(16, 185, 129, 0.25) !important;
 }
 
@@ -213,46 +259,44 @@ html.light .bg-emerald-950\/15 {
 .light .bg-rose-950\/15,
 html.light .bg-rose-950\/20,
 html.light .bg-rose-950\/15 {
-  background-color: rgba(244, 63, 94, 0.08) !important;
+  background-color: rgba(244, 63, 94, 0.09) !important;
   border-color: rgba(244, 63, 94, 0.25) !important;
 }
 
 .light [class*="bg-[#0f1420]"],
 html.light [class*="bg-[#0f1420]"],
 .light [class*="bg-[#0d121c]"],
-html.light [class*="bg-[#0d121c]"] {
+html.light [class*="bg-[#0d121c]"],
+.light [class*="bg-[#1e172a]"],
+html.light [class*="bg-[#1e172a]"],
+.light [class*="bg-[#191422]"],
+html.light [class*="bg-[#191422]"],
+.light [class*="bg-[#121722]"],
+html.light [class*="bg-[#121722]"] {
   background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: rgba(0, 0, 0, 0.09) !important;
+  color: #1f172b !important;
+  border-color: rgba(36, 29, 49, 0.12) !important;
 }
 
-/* High Contrast Light Mode Text Colors (Fixes unreadable blue/cyan/neon on light backgrounds) */
+/* High Contrast Light Mode Text Colors */
 .light .text-cyan-200, html.light .text-cyan-200 { color: #0369a1 !important; }
 .light .text-cyan-300, html.light .text-cyan-300 { color: #0284c7 !important; }
 .light .text-cyan-400, html.light .text-cyan-400 { color: #0369a1 !important; }
 .light .text-cyan-500, html.light .text-cyan-500 { color: #075985 !important; }
-
 .light .text-sky-300, html.light .text-sky-300 { color: #0284c7 !important; }
 .light .text-sky-400, html.light .text-sky-400 { color: #0369a1 !important; }
-
 .light .text-blue-300, html.light .text-blue-300 { color: #1d4ed8 !important; }
 .light .text-blue-400, html.light .text-blue-400 { color: #1e40af !important; }
-
 .light .text-teal-300, html.light .text-teal-300 { color: #0d9488 !important; }
 .light .text-teal-400, html.light .text-teal-400 { color: #0f766e !important; }
-
 .light .text-emerald-300, html.light .text-emerald-300 { color: #047857 !important; }
 .light .text-emerald-400, html.light .text-emerald-400 { color: #065f46 !important; }
-
 .light .text-amber-300, html.light .text-amber-300 { color: #b45309 !important; }
 .light .text-amber-400, html.light .text-amber-400 { color: #92400e !important; }
-
 .light .text-pink-300, html.light .text-pink-300 { color: #be185d !important; }
 .light .text-pink-400, html.light .text-pink-400 { color: #9d174d !important; }
-
 .light .text-purple-300, html.light .text-purple-300 { color: #6b21a8 !important; }
 .light .text-purple-400, html.light .text-purple-400 { color: #581c87 !important; }
-
 .light .text-rose-300, html.light .text-rose-300 { color: #be123c !important; }
 .light .text-rose-400, html.light .text-rose-400 { color: #9f1239 !important; }
 
@@ -260,15 +304,8 @@ html.light [class*="bg-[#0d121c]"] {
 .light .bg-white\/10,
 html.light .bg-white\/5,
 html.light .bg-white\/10 {
-  background-color: rgba(0, 0, 0, 0.04) !important;
-  border-color: rgba(0, 0, 0, 0.07) !important;
-}
-
-.light [class*="bg-[#121722]"],
-html.light [class*="bg-[#121722]"] {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: rgba(0, 0, 0, 0.09) !important;
+  background-color: rgba(36, 29, 49, 0.045) !important;
+  border-color: rgba(36, 29, 49, 0.09) !important;
 }
 
 .light input[type="text"],
@@ -281,20 +318,20 @@ html.light input[type="number"],
 html.light input[type="password"],
 html.light select,
 html.light textarea {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-  border-color: rgba(0, 0, 0, 0.12) !important;
+  background-color: #f8f7fc !important;
+  color: #1f172b !important;
+  border-color: rgba(36, 29, 49, 0.14) !important;
 }
 
 .light input::placeholder,
 .light textarea::placeholder,
 html.light input::placeholder,
 html.light textarea::placeholder {
-  color: #94a3b8 !important;
+  color: #8b7da3 !important;
 }
 
 /* ========================================================================== */
-/* HARDWARE ACCELERATED AMBIENT GLOW & PARTICLES (Mobile Butter-Smooth)       */
+/* HARDWARE ACCELERATED AMBIENT GLOW & PARTICLES                              */
 /* ========================================================================== */
 
 .ambient-glow {
@@ -313,31 +350,31 @@ html.light textarea::placeholder {
 .ambient-glow::before {
   content: '';
   position: absolute;
-  top: -15%;
-  left: 15%;
-  width: 45vw;
-  height: 45vw;
-  background: radial-gradient(circle, rgba(0, 242, 254, 0.05) 0%, transparent 65%);
-  filter: blur(60px);
+  top: -12%;
+  left: 10%;
+  width: 52vw;
+  height: 52vw;
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.14) 0%, transparent 65%);
+  filter: blur(75px);
 }
 
 .ambient-glow::after {
   content: '';
   position: absolute;
-  bottom: -10%;
-  right: 10%;
-  width: 40vw;
-  height: 40vw;
-  background: radial-gradient(circle, rgba(255, 107, 139, 0.04) 0%, transparent 65%);
-  filter: blur(70px);
+  bottom: -14%;
+  right: 8%;
+  width: 46vw;
+  height: 46vw;
+  background: radial-gradient(circle, rgba(235, 233, 216, 0.07) 0%, transparent 65%);
+  filter: blur(80px);
 }
 
 .light .ambient-glow::before, html.light .ambient-glow::before {
-  background: radial-gradient(circle, rgba(14, 165, 233, 0.06) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(147, 118, 214, 0.14) 0%, transparent 65%);
 }
 
 .light .ambient-glow::after, html.light .ambient-glow::after {
-  background: radial-gradient(circle, rgba(244, 63, 94, 0.05) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(160, 185, 135, 0.14) 0%, transparent 65%);
 }
 
 /* Anime Sakura Petals - Optimized with translate3d and no heavy per-frame drop-shadow */

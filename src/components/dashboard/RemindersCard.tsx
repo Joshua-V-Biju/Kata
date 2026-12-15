@@ -116,8 +116,8 @@ export const RemindersCard: React.FC = () => {
 
         {/* Counter Badge */}
         <div className="flex items-center gap-2 shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-mono text-xs font-bold">
-            <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.08] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-[#ebe9d8] font-mono text-xs font-semibold">
+            <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-[#ebe9d8] animate-pulse" />
             <span>{activeReminders.length} Active</span>
           </span>
         </div>
@@ -134,15 +134,15 @@ export const RemindersCard: React.FC = () => {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Add a reminder..."
-            className="flex-1 min-w-0 py-2.5 px-3.5 sm:px-4 rounded-2xl bg-slate-100 dark:bg-black/40 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 transition font-sans"
+            className="flex-1 min-w-0 py-2.5 px-3.5 sm:px-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-[#f7f5fb] placeholder-[#8b7da3] dark:placeholder-white/40 text-sm focus:outline-none focus:border-[#ebe9d8]/60 transition font-sans"
           />
           <button
             type="button"
             onClick={() => setShowAdvanced(!showAdvanced)}
             className={`p-2.5 rounded-2xl border transition text-xs font-medium cursor-pointer shrink-0 ${
               showAdvanced || priority !== 'normal' || isPinned || dueTime
-                ? 'bg-amber-500/15 border-amber-500/40 text-amber-800 dark:text-amber-300'
-                : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'cream-pill border-transparent'
+                : 'bg-black/[0.04] dark:bg-white/[0.06] border-black/10 dark:border-white/15 text-[#5c5070] dark:text-white/70 hover:text-[#1f172b] dark:hover:text-white'
             }`}
             title="Toggle Due Time & Priority options"
           >
@@ -151,7 +151,7 @@ export const RemindersCard: React.FC = () => {
           <button
             type="submit"
             disabled={!title.trim()}
-            className="px-3 sm:px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-400 hover:from-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5 shrink-0 shadow-md shadow-amber-500/20 active:scale-[0.98]"
+            className="px-4 py-2.5 rounded-full cream-pill font-semibold text-xs uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-[0.98]"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Add</span>

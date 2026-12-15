@@ -63,29 +63,19 @@ export const TodayTasksCard: React.FC = () => {
   };
 
   return (
-    <div className="rounded-3xl glass-card p-4 sm:p-5 md:p-6 border border-white/10 shadow-xl space-y-4 relative overflow-hidden">
-      {/* Background Japanese Watermark with Ambient Glow */}
-      <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
-        <div className="absolute -right-6 -bottom-8 text-9xl font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
-          課題
-        </div>
-        {/* Ambient subtle light glow behind kanji */}
-        <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-cyan-500/20 dark:bg-cyan-400/15 blur-3xl pointer-events-none" />
-      </div>
-
+    <div className="rounded-[26px] glass-card p-5 sm:p-6 space-y-4 relative overflow-hidden">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2.5 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 shrink-0 shadow-[0_0_15px_rgba(0,242,254,0.15)]">
+          <div className="p-2.5 rounded-2xl bg-black/[0.04] dark:bg-white/[0.08] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-[#ebe9d8] shrink-0">
             <CheckSquare className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-base sm:text-lg md:text-xl font-display font-bold text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
+            <h2 className="font-editorial text-xl sm:text-2xl font-medium text-[#1f172b] dark:text-[#f7f5fb] flex items-center gap-2 flex-wrap">
               <span>{isToday ? "Today's Tasks" : `Tasks for ${formatDateDisplay(selectedDate)}`}</span>
-              <span className="hidden sm:inline text-xs font-mono text-cyan-700 dark:text-cyan-400 font-normal">本日の課題</span>
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              {isToday ? "Write your daily to-dos and check them off as you conquer them" : `Viewing & managing tasks for ${formatDateDisplay(selectedDate)}`}
+            <p className="text-xs text-[#5c5070] dark:text-white/55">
+              {isToday ? "Write your daily to-dos and check them off" : `Tasks for ${formatDateDisplay(selectedDate)}`}
             </p>
           </div>
         </div>

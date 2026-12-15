@@ -52,18 +52,15 @@ export const AfterCollegeBriefingModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md animate-fade-in overflow-y-auto"
       onClick={closeAfterCollegeBriefing}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-[#111622] border-2 border-amber-500/40 shadow-[0_0_50px_rgba(245,158,11,0.22)] overflow-hidden my-auto max-h-[90vh] flex flex-col text-slate-900 dark:text-slate-100"
+        className="relative w-full max-w-lg rounded-[28px] bg-white dark:bg-[#1e172a]/95 backdrop-blur-2xl border border-black/10 dark:border-white/15 shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col text-[#1f172b] dark:text-[#f7f5fb]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Accent Strip */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-amber-500 via-orange-400 to-cyan-400 shrink-0" />
-
         {/* Header */}
-        <div className="p-4 sm:p-6 pb-3 border-b border-slate-200 dark:border-white/10 flex items-start justify-between gap-3 shrink-0">
+        <div className="p-4 sm:p-6 pb-3 border-b border-black/10 dark:border-white/10 flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-start gap-3 min-w-0">
             <div className="p-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 shrink-0">
               <Bell className="w-5 h-5 animate-pulse" />

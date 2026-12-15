@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { useKataStore } from '../../store/useKataStore';
-import { getTodayStr, getDaysInMonth, formatDateDisplay } from '../../utils/dates';
-import { PiggyBank, DollarSign, PenTool, Smile, Flame, Moon, Sparkles, Send, Check } from 'lucide-react';
+import { getDaysInMonth, formatDateDisplay } from '../../utils/dates';
+import { PiggyBank, DollarSign, PenTool, Check } from 'lucide-react';
 import { DayLog } from '../../types';
+import { WeeklyLetterCard } from './WeeklyLetterCard';
+import { EnergyRulerCard } from '../dashboard/EnergyRulerCard';
 
 export const JournalExpenseSection: React.FC = () => {
   const { dayLogs, selectedDate, setDayMoodAndNote, setDaySpending, settings } = useKataStore();
@@ -65,29 +67,31 @@ export const JournalExpenseSection: React.FC = () => {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="space-y-6">
+      {/* Editorial Weekly Letter + Tactile Energy Check-In */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div className="xl:col-span-7">
+          <WeeklyLetterCard />
+        </div>
+        <div className="xl:col-span-5">
+          <EnergyRulerCard />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       
       {/* 1. Daily Journal & Mood Section */}
-      <div className="rounded-3xl glass-card p-4 sm:p-6 border border-slate-200 dark:border-white/5 space-y-4 relative overflow-hidden">
-        {/* Background Japanese Watermark with Ambient Glow */}
-        <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
-          <div className="absolute -right-4 -bottom-6 text-9xl font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
-            所感
-          </div>
-          {/* Ambient subtle light glow behind kanji */}
-          <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-purple-500/20 dark:bg-purple-400/15 blur-3xl pointer-events-none" />
-        </div>
-
+      <div className="rounded-[26px] glass-card p-5 sm:p-6 space-y-4 relative overflow-hidden">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400">
+          <div className="p-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-[#ebe9d8]">
             <PenTool className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-base font-display font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              Daily Reflection • 日々の所感
+            <h3 className="font-editorial text-xl font-medium text-[#1f172b] dark:text-[#f7f5fb]">
+              Daily Reflection
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              {formatDateDisplay(selectedDate)} — Capture your mental state & one-line note
+            <p className="text-xs text-[#5c5070] dark:text-white/55">
+              {formatDateDisplay(selectedDate)} — Capture your mental state &amp; one-line note
             </p>
           </div>
         </div>
@@ -111,8 +115,8 @@ export const JournalExpenseSection: React.FC = () => {
                     }}
                     className={`p-2.5 rounded-2xl flex flex-col items-center gap-1 border transition-all duration-200 select-none cursor-pointer ${
                       isSelected
-                        ? 'bg-cyan-50 dark:bg-slate-900 border-cyan-400 dark:border-cyan-400 shadow-[0_0_15px_rgba(0,242,254,0.3)] scale-105'
-                        : 'bg-slate-50 hover:bg-slate-100 dark:bg-slate-900/40 border-slate-200 dark:border-white/5 hover:border-slate-300 dark:hover:border-white/15'
+                        ? 'cream-pill border-transparent scale-[1.03]'
+                        : 'bg-black/[0.03] hover:bg-black/[0.06] dark:bg-white/[0.05] dark:hover:bg-white/[0.09] border-black/10 dark:border-white/10'
                     }`}
                   >
                     <span className="text-xl">{m.emoji}</span>
@@ -163,26 +167,17 @@ export const JournalExpenseSection: React.FC = () => {
       </div>
 
       {/* 2. Expense & Savings Tracker */}
-      <div className="rounded-3xl glass-card p-4 sm:p-6 border border-slate-200 dark:border-white/5 space-y-4 relative overflow-hidden">
-        {/* Background Japanese Watermark with Ambient Glow */}
-        <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
-          <div className="absolute -right-4 -bottom-6 text-9xl font-display font-black text-slate-900/[0.045] dark:text-white/[0.035] select-none leading-none">
-            蓄財
-          </div>
-          {/* Ambient subtle light glow behind kanji */}
-          <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-amber-500/20 dark:bg-amber-400/15 blur-3xl pointer-events-none" />
-        </div>
-
+      <div className="rounded-[26px] glass-card p-5 sm:p-6 space-y-4 relative overflow-hidden">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400">
+          <div className="p-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] border border-black/10 dark:border-white/15 text-[#1f172b] dark:text-[#ebe9d8]">
             <DollarSign className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-base font-display font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              Expense & Savings Forge • 収支と蓄財
+            <h3 className="font-editorial text-xl font-medium text-[#1f172b] dark:text-[#f7f5fb]">
+              Expense &amp; Savings Ledger
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Track daily outflow against budget & build monthly wealth
+            <p className="text-xs text-[#5c5070] dark:text-white/55">
+              Track daily outflow against budget &amp; monthly savings
             </p>
           </div>
         </div>
@@ -250,13 +245,15 @@ export const JournalExpenseSection: React.FC = () => {
             </span>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 dark:border dark:border-emerald-500/40 dark:text-emerald-300 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+              className="px-4 py-2 rounded-full cream-pill text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer active:scale-95"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Update Ledger</span>
             </button>
           </div>
         </form>
+
+      </div>
 
       </div>
 
