@@ -1,0 +1,35 @@
+name: Kata Web Push Cron
+
+on:
+  schedule:
+    # Runs every 10 minutes to deliver 16:10 after-college briefings & timed reminders promptly
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  trigger-push-cron:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Kata Push Notification Cron
+        run: |
+          if [ -z "${{ secrets.KATA_APP_URL }}" ] || [ -z "${{ secrets.CRON_SECRET }}" ]; then
+            echo "Missing KATA_APP_URL or CRON_SECRET GitHub repository secrets."
+            exit 1
+          fi
+
+          APP_URL="${{ secrets.KATA_APP_URL }}"
+          APP_URL="${APP_URL%/}"
+
+          RESPONSE=$(curl -sS -w "\n%{http_code}" -X GET "${APP_URL}/api/push/cron" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Accept: application/json")
+
+          HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+          BODY=$(echo "$RESPONSE" | sed '$d')
+
+          echo "HTTP Status: $HTTP_CODE"
+          echo "Response: $BODY"
+
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            exit 1
+          fi

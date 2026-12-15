@@ -73,6 +73,7 @@ interface KataCloudState {
       tasks?: Array<{
         id: string;
         text: string;
+        dueTime?: string;
         completed?: boolean;
         remindAfterCollege?: boolean;
       }>;
@@ -82,6 +83,7 @@ interface KataCloudState {
     id: string;
     title: string;
     dueDate?: string;
+    dueTime?: string;
     completed?: boolean;
     remindAfterCollege?: boolean;
   }>;
@@ -695,7 +697,8 @@ function buildDueReminderPayload(
   now: Date,
   force: boolean
 ): { shouldSend: boolean; dateStr: string; payload?: PushNotificationPayload; reason?: string } {
-  const clock = getZonedClock(sub.timezone || DEFAULT_TIMEZONE, now);
+  const tz = sub.timezone || DEFAULT_TIMEZONE;
+  const clock = getZonedClock(tz, now);
   const remConfig: ReminderSystemConfig = {
     enabled: true,
     collegeStartTime: '09:20',
@@ -708,44 +711,6 @@ function buildDueReminderPayload(
     quietDuringCollege: true,
     ...(kataData?.settings?.reminderSystem || {}),
   };
-
-  if (!force) {
-    if (remConfig.enabled === false) {
-      return { shouldSend: false, dateStr: clock.dateStr, reason: 'Reminder system disabled' };
-    }
-
-    const activeDays = remConfig.activeDays || [0, 1, 2, 3, 4, 5, 6];
-    if (!activeDays.includes(clock.dayOfWeek)) {
-      return { shouldSend: false, dateStr: clock.dateStr, reason: 'Inactive day of week' };
-    }
-
-    const collegeStart = parseMinutes24Or12(remConfig.collegeStartTime) ?? 9 * 60 + 20;
-    const collegeEnd = parseMinutes24Or12(remConfig.collegeEndTime) ?? 16 * 60 + 10;
-    const dailyTime = parseMinutes24Or12(remConfig.dailyReminderTime) ?? collegeEnd;
-
-    if (remConfig.quietDuringCollege !== false && clock.minutesOfDay >= collegeStart && clock.minutesOfDay < collegeEnd) {
-      return { shouldSend: false, dateStr: clock.dateStr, reason: 'Within college quiet hours' };
-    }
-
-    const effectiveTrigger = Math.max(collegeEnd, dailyTime);
-    if (clock.minutesOfDay < effectiveTrigger || clock.minutesOfDay >= 23 * 60 + 30) {
-      return { shouldSend: false, dateStr: clock.dateStr, reason: 'Outside reminder window' };
-    }
-
-    const repeatMins = remConfig.repeatIntervalMinutes ?? 60;
-    if (sub.last_reminded_date === clock.dateStr) {
-      if (repeatMins <= 0) {
-        return { shouldSend: false, dateStr: clock.dateStr, reason: 'Already reminded today' };
-      }
-      if (sub.last_reminded_at) {
-        const elapsedMs = now.getTime() - sub.last_reminded_at;
-        const minGapMs = Math.max(1, repeatMins - 2) * 60_000;
-        if (elapsedMs < minGapMs) {
-          return { shouldSend: false, dateStr: clock.dateStr, reason: 'Cooldown interval active' };
-        }
-      }
-    }
-  }
 
   const habits = kataData?.habits || [];
   const todayLog = kataData?.dayLogs?.[clock.dateStr];
@@ -772,8 +737,79 @@ function buildDueReminderPayload(
       : [];
 
   const totalDue = dueHabits.length + dueTasks.length + dueReminders.length;
-  if (!force && totalDue === 0) {
-    return { shouldSend: false, dateStr: clock.dateStr, reason: 'All habits and tasks completed' };
+
+  let slotTag = `${clock.dateStr}-force`;
+
+  if (!force) {
+    if (remConfig.enabled === false) {
+      return { shouldSend: false, dateStr: clock.dateStr, reason: 'Reminder system disabled' };
+    }
+
+    const activeDays = remConfig.activeDays || [0, 1, 2, 3, 4, 5, 6];
+    if (!activeDays.includes(clock.dayOfWeek)) {
+      return { shouldSend: false, dateStr: clock.dateStr, reason: 'Inactive day of week' };
+    }
+
+    const collegeStart = parseMinutes24Or12(remConfig.collegeStartTime) ?? 9 * 60 + 20;
+    const collegeEnd = parseMinutes24Or12(remConfig.collegeEndTime) ?? 16 * 60 + 10;
+    const dailyTime = parseMinutes24Or12(remConfig.dailyReminderTime) ?? collegeEnd;
+
+    if (remConfig.quietDuringCollege !== false && clock.minutesOfDay >= collegeStart && clock.minutesOfDay < collegeEnd) {
+      return { shouldSend: false, dateStr: clock.dateStr, reason: 'Within college quiet hours' };
+    }
+
+    if (totalDue === 0) {
+      return { shouldSend: false, dateStr: clock.dateStr, reason: 'All habits and tasks completed' };
+    }
+
+    const lastRemindedClock =
+      sub.last_reminded_at && Number.isFinite(sub.last_reminded_at)
+        ? getZonedClock(tz, new Date(sub.last_reminded_at))
+        : null;
+    const lastRemindedMinutesToday =
+      lastRemindedClock && lastRemindedClock.dateStr === clock.dateStr
+        ? lastRemindedClock.minutesOfDay
+        : sub.last_reminded_date === clock.dateStr
+        ? dailyTime
+        : -1;
+
+    // Check if an explicit dueTime task or reminder just arrived inside this 15-minute window
+    const timedMatch = [...(todayLog?.tasks || []), ...(kataData?.reminders || [])].find((item) => {
+      if (item.completed || !('dueTime' in item) || !item.dueTime) return false;
+      const targetMins = parseMinutes24Or12(item.dueTime);
+      if (targetMins === null) return false;
+      const inWindow = clock.minutesOfDay >= targetMins && clock.minutesOfDay < targetMins + 15;
+      const alreadySentForSlot = lastRemindedMinutesToday >= targetMins;
+      return inWindow && !alreadySentForSlot;
+    });
+
+    const effectiveTrigger = Math.max(collegeEnd, dailyTime);
+    if (timedMatch) {
+      slotTag = `${clock.dateStr}-timed-${parseMinutes24Or12((timedMatch as { dueTime?: string }).dueTime)}`;
+    } else {
+      if (clock.minutesOfDay < effectiveTrigger || clock.minutesOfDay >= 23 * 60 + 30) {
+        return { shouldSend: false, dateStr: clock.dateStr, reason: 'Outside reminder window' };
+      }
+
+      // Strictly idempotent slot bucketing for 5-10 min cron runs:
+      // Each repeat interval window (slot 0 = 16:10..17:09, slot 1 = 17:10..18:09, etc.) fires at most once.
+      const repeatMins = remConfig.repeatIntervalMinutes ?? 60;
+      if (repeatMins <= 0) {
+        if (sub.last_reminded_date === clock.dateStr) {
+          return { shouldSend: false, dateStr: clock.dateStr, reason: 'Already reminded today' };
+        }
+        slotTag = `${clock.dateStr}-daily`;
+      } else {
+        const currentSlot = Math.floor((clock.minutesOfDay - effectiveTrigger) / repeatMins);
+        if (lastRemindedMinutesToday >= effectiveTrigger) {
+          const lastSlot = Math.floor((lastRemindedMinutesToday - effectiveTrigger) / repeatMins);
+          if (lastSlot >= currentSlot) {
+            return { shouldSend: false, dateStr: clock.dateStr, reason: 'Idempotent window already sent' };
+          }
+        }
+        slotTag = `${clock.dateStr}-slot-${currentSlot}`;
+      }
+    }
   }
 
   const parts: string[] = [];
@@ -805,7 +841,7 @@ function buildDueReminderPayload(
       url: '/?view=habits',
       icon: '/icon.svg',
       badge: '/icon.svg',
-      tag: `kata-reminder-${clock.dateStr}`,
+      tag: `kata-reminder-${slotTag}`,
     },
   };
 }

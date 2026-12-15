@@ -113,6 +113,7 @@ export interface AppSettings {
   notificationsEnabled: boolean;
   dailyBudget: number;
   monthlySavingsGoal: number;
+  defaultView?: 'dashboard' | 'today';
   reminderSystem?: ReminderSystemConfig;
 }
 

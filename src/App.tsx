@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { useKataStore } from './store/useKataStore';
 import { useForgeStore } from './store/useForgeStore';
@@ -15,7 +15,7 @@ import { AfterCollegeReminderEngine } from './components/dashboard/AfterCollegeR
 import { AfterCollegeBriefingModal } from './components/dashboard/AfterCollegeBriefingModal';
 import { performInitialCloudSync, setSyncStatus } from './utils/cloudSync';
 
-// Kata Views
+// Primary Kata Dashboard Views (eagerly loaded for instant PWA startup)
 import { HeroCard } from './components/dashboard/HeroCard';
 import { MomentumRings } from './components/dashboard/MomentumRings';
 import { CompletionsChart } from './components/dashboard/CompletionsChart';
@@ -26,27 +26,88 @@ import { TodayHabitsList } from './components/dashboard/TodayHabitsList';
 import { VisionBentoGrid } from './components/dashboard/VisionBentoGrid';
 import { CategorizedHabitsSection } from './components/dashboard/CategorizedHabitsSection';
 import { EnergyRulerCard } from './components/dashboard/EnergyRulerCard';
-import { MonthlyGrid } from './components/tracker/MonthlyGrid';
-import { WeeklyTimetable } from './components/planner/WeeklyTimetable';
-import { VoltronSprintModal } from './components/planner/VoltronSprintModal';
-import { InsightsView } from './components/insights/InsightsView';
-import { BadgesGrid } from './components/badges/BadgesGrid';
-import { JournalExpenseSection } from './components/journal/JournalExpenseSection';
 import { SettingsModal } from './components/settings/SettingsModal';
 import { ResetPasswordModal } from './components/auth/ResetPasswordModal';
 import { HabitManagerModal } from './components/manager/HabitManagerModal';
 import { HabitFormModal } from './components/manager/HabitFormModal';
 import { getSupabase } from './utils/supabase';
 
-// Forge Views & Components
-import { EmberEffect } from './components/forge/layout/EmberEffect';
-import { ForgeNavigation, ForgeHubTab } from './components/forge/layout/ForgeNavigation';
-import { WorkoutLoggerView } from './components/forge/logger/WorkoutLoggerView';
-import { ForgeWorkoutTrackerView } from './components/forge/tracker/ForgeWorkoutTrackerView';
-import { ProgressionHubView } from './components/forge/progression/ProgressionHubView';
-import { BodyBiologyHubView } from './components/forge/body/BodyBiologyHubView';
-import { ArmoryCommandHubView } from './components/forge/armory/ArmoryCommandHubView';
-import { EquipmentOnboardingModal } from './components/forge/onboarding/EquipmentOnboardingModal';
+// Lazy-loaded Secondary Kata Views & Forge Mode Suite for fast initial mobile bundle
+const MonthlyGrid = lazy(() =>
+  import('./components/tracker/MonthlyGrid').then((m) => ({ default: m.MonthlyGrid }))
+);
+const WeeklyTimetable = lazy(() =>
+  import('./components/planner/WeeklyTimetable').then((m) => ({ default: m.WeeklyTimetable }))
+);
+const VoltronSprintModal = lazy(() =>
+  import('./components/planner/VoltronSprintModal').then((m) => ({ default: m.VoltronSprintModal }))
+);
+const InsightsView = lazy(() =>
+  import('./components/insights/InsightsView').then((m) => ({ default: m.InsightsView }))
+);
+const BadgesGrid = lazy(() =>
+  import('./components/badges/BadgesGrid').then((m) => ({ default: m.BadgesGrid }))
+);
+const JournalExpenseSection = lazy(() =>
+  import('./components/journal/JournalExpenseSection').then((m) => ({ default: m.JournalExpenseSection }))
+);
+
+const EmberEffect = lazy(() =>
+  import('./components/forge/layout/EmberEffect').then((m) => ({ default: m.EmberEffect }))
+);
+const ForgeNavigation = lazy(() =>
+  import('./components/forge/layout/ForgeNavigation').then((m) => ({ default: m.ForgeNavigation }))
+);
+const WorkoutLoggerView = lazy(() =>
+  import('./components/forge/logger/WorkoutLoggerView').then((m) => ({ default: m.WorkoutLoggerView }))
+);
+const ForgeWorkoutTrackerView = lazy(() =>
+  import('./components/forge/tracker/ForgeWorkoutTrackerView').then((m) => ({
+    default: m.ForgeWorkoutTrackerView,
+  }))
+);
+const ProgressionHubView = lazy(() =>
+  import('./components/forge/progression/ProgressionHubView').then((m) => ({
+    default: m.ProgressionHubView,
+  }))
+);
+const BodyBiologyHubView = lazy(() =>
+  import('./components/forge/body/BodyBiologyHubView').then((m) => ({
+    default: m.BodyBiologyHubView,
+  }))
+);
+const ArmoryCommandHubView = lazy(() =>
+  import('./components/forge/armory/ArmoryCommandHubView').then((m) => ({
+    default: m.ArmoryCommandHubView,
+  }))
+);
+const EquipmentOnboardingModal = lazy(() =>
+  import('./components/forge/onboarding/EquipmentOnboardingModal').then((m) => ({
+    default: m.EquipmentOnboardingModal,
+  }))
+);
+
+import type { ForgeHubTab } from './components/forge/layout/ForgeNavigation';
+
+const FrostedViewSkeleton: React.FC<{ isForge?: boolean }> = ({ isForge = false }) => (
+  <div className="space-y-5 animate-pulse" aria-label="Loading view">
+    <div
+      className={`rounded-[26px] p-6 space-y-4 ${
+        isForge
+          ? 'bg-[#171a22] border border-white/10'
+          : 'glass-card'
+      }`}
+    >
+      <div className="h-3 w-28 rounded-full bg-white/15" />
+      <div className="h-7 w-56 rounded-xl bg-white/10" />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        <div className="h-28 rounded-2xl bg-white/[0.06]" />
+        <div className="h-28 rounded-2xl bg-white/[0.06]" />
+        <div className="h-28 rounded-2xl bg-white/[0.06]" />
+      </div>
+    </div>
+  </div>
+);
 
 export const App: React.FC = () => {
   // App Mode Switcher: 'kata' | 'forge'
@@ -54,7 +115,13 @@ export const App: React.FC = () => {
     return (localStorage.getItem('kata_current_mode') as 'kata' | 'forge') || 'kata';
   });
 
-  const [activeTab, setActiveTab] = useState<TabKey>('dashboard');
+  const [activeTab, setActiveTab] = useState<TabKey>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('view') === 'habits') return 'today';
+    }
+    return useKataStore.getState().settings.defaultView || 'dashboard';
+  });
   const [forgeTab, setForgeTab] = useState<ForgeHubTab>('workout');
   const [showSettings, setShowSettings] = useState(false);
   const [showHabitManager, setShowHabitManager] = useState(false);
@@ -230,7 +297,9 @@ export const App: React.FC = () => {
       ) : (
         <>
           <div className="forge-ambient-glow" />
-          <EmberEffect />
+          <Suspense fallback={null}>
+            <EmberEffect />
+          </Suspense>
         </>
       )}
 
@@ -258,7 +327,9 @@ export const App: React.FC = () => {
           onOpenHabitManager={() => setShowHabitManager(true)}
         />
       ) : (
-        <ForgeNavigation activeTab={forgeTab} onTabChange={setForgeTab} />
+        <Suspense fallback={<div className="h-12" />}>
+          <ForgeNavigation activeTab={forgeTab} onTabChange={setForgeTab} />
+        </Suspense>
       )}
 
       {/* Main Content Area (padded for desktop floating sidebar & mobile bottom dock in Kata mode) */}
@@ -351,31 +422,41 @@ export const App: React.FC = () => {
 
             {activeTab === 'monthly' && (
               <div className="animate-fade-in">
-                <MonthlyGrid />
+                <Suspense fallback={<FrostedViewSkeleton />}>
+                  <MonthlyGrid />
+                </Suspense>
               </div>
             )}
 
             {activeTab === 'planner' && (
               <div className="animate-fade-in">
-                <WeeklyTimetable />
+                <Suspense fallback={<FrostedViewSkeleton />}>
+                  <WeeklyTimetable />
+                </Suspense>
               </div>
             )}
 
             {activeTab === 'insights' && (
               <div className="animate-fade-in">
-                <InsightsView />
+                <Suspense fallback={<FrostedViewSkeleton />}>
+                  <InsightsView />
+                </Suspense>
               </div>
             )}
 
             {activeTab === 'badges' && (
               <div className="animate-fade-in">
-                <BadgesGrid />
+                <Suspense fallback={<FrostedViewSkeleton />}>
+                  <BadgesGrid />
+                </Suspense>
               </div>
             )}
 
             {activeTab === 'journal' && (
               <div className="space-y-6 animate-fade-in">
-                <JournalExpenseSection />
+                <Suspense fallback={<FrostedViewSkeleton />}>
+                  <JournalExpenseSection />
+                </Suspense>
               </div>
             )}
           </>
@@ -385,7 +466,7 @@ export const App: React.FC = () => {
         {/* FORGE MODE SCREENS                                                */}
         {/* ================================================================= */}
         {currentMode === 'forge' && (
-          <>
+          <Suspense fallback={<FrostedViewSkeleton isForge />}>
             {forgeTab === 'workout' && (
               <WorkoutLoggerView
                 onOpenArmory={() => setShowArmoryModal(true)}
@@ -408,7 +489,7 @@ export const App: React.FC = () => {
             {forgeTab === 'armory' && (
               <ArmoryCommandHubView onOpenOnboarding={() => setShowArmoryModal(true)} />
             )}
-          </>
+          </Suspense>
         )}
 
       </main>
@@ -437,14 +518,20 @@ export const App: React.FC = () => {
       <AfterCollegeBriefingModal />
 
       {/* Equipment Onboarding Modal (Forge) */}
-      <EquipmentOnboardingModal
-        isOpen={showArmoryModal || (currentMode === 'forge' && !onboardingCompleted)}
-        onClose={() => setShowArmoryModal(false)}
-      />
+      {(showArmoryModal || (currentMode === 'forge' && !onboardingCompleted)) && (
+        <Suspense fallback={null}>
+          <EquipmentOnboardingModal
+            isOpen={showArmoryModal || (currentMode === 'forge' && !onboardingCompleted)}
+            onClose={() => setShowArmoryModal(false)}
+          />
+        </Suspense>
+      )}
 
       {/* Voltron Sprint 2-Hour Focus Timer Modal */}
       {showSprintModal && (
-        <VoltronSprintModal onClose={() => setShowSprintModal(false)} />
+        <Suspense fallback={<FrostedViewSkeleton />}>
+          <VoltronSprintModal onClose={() => setShowSprintModal(false)} />
+        </Suspense>
       )}
 
       {/* Habit Manager Modal */}

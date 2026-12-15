@@ -377,6 +377,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, currentMo
               </button>
             </div>
 
+            {/* Default Landing View (3-Second Daily Check-In) */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="block text-slate-700 dark:text-slate-300 font-medium">
+                  Default Landing View
+                </span>
+                <span className="text-[10px] text-[#5c5070] dark:text-white/50 block">
+                  Open directly to Today&apos;s Habits for 3-second check-offs
+                </span>
+              </div>
+              <div className="inline-flex items-center p-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] border border-black/10 dark:border-white/15 shrink-0">
+                {(['dashboard', 'today'] as const).map((viewKey) => {
+                  const active = (settings.defaultView || 'dashboard') === viewKey;
+                  return (
+                    <button
+                      key={viewKey}
+                      type="button"
+                      onClick={() => updateSettings({ defaultView: viewKey })}
+                      className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                        active
+                          ? 'cream-pill'
+                          : 'text-[#5c5070] dark:text-white/60 hover:text-[#1f172b] dark:hover:text-white'
+                      }`}
+                    >
+                      {viewKey === 'dashboard' ? 'Vision' : 'Today'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Synthesizer Sound */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">

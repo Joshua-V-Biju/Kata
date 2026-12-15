@@ -205,6 +205,7 @@ const getInitialState = () => {
       notificationsEnabled: true,
       dailyBudget: 25,
       monthlySavingsGoal: 300,
+      defaultView: 'dashboard' as const,
       reminderSystem: { ...DEFAULT_REMINDER_SYSTEM }
     },
     dailyQuests: generateDailyQuests(initialLogs[today], false),

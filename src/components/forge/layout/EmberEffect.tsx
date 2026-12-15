@@ -2,12 +2,37 @@ import React, { useMemo, useState, useEffect } from 'react';
 
 export const EmberEffect: React.FC = () => {
   const [isMobile, setIsMobile] = useState(false);
+  const [isHidden, setIsHidden] = useState(() =>
+    typeof document !== 'undefined' ? document.hidden : false
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(typeof window !== 'undefined' && window.innerWidth < 768);
     checkMobile();
     window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+
+    const handleVisibility = () => setIsHidden(document.hidden);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    const mq = typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+    if (mq) {
+      setPrefersReducedMotion(mq.matches);
+      const onMotionChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+      mq.addEventListener('change', onMotionChange);
+      return () => {
+        window.removeEventListener('resize', checkMobile);
+        document.removeEventListener('visibilitychange', handleVisibility);
+        mq.removeEventListener('change', onMotionChange);
+      };
+    }
+
+    return () => {
+      window.removeEventListener('resize', checkMobile);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, []);
 
   const embers = useMemo(() => {
@@ -22,8 +47,10 @@ export const EmberEffect: React.FC = () => {
     }));
   }, [isMobile]);
 
+  if (prefersReducedMotion) return null;
+
   return (
-    <div className="fixed inset-0 pointer-events-none z-1 overflow-hidden">
+    <div className="fixed inset-0 pointer-events-none z-1 overflow-hidden" aria-hidden="true">
       {embers.map(e => (
         <div
           key={e.id}
@@ -35,7 +62,8 @@ export const EmberEffect: React.FC = () => {
             height: e.size,
             animationDuration: e.animationDuration,
             animationDelay: e.animationDelay,
-            opacity: e.opacity
+            opacity: e.opacity,
+            animationPlayState: isHidden ? 'paused' : 'running',
           }}
         />
       ))}
