@@ -178,6 +178,7 @@ export async function verifySupabaseUser(authToken?: string | null): Promise<{ i
   try {
     const res = await fetch(`${url}/auth/v1/user`, {
       method: 'GET',
+      signal: AbortSignal.timeout(5000),
       headers: {
         apikey: apiKey,
         Authorization: `Bearer ${authToken}`,
@@ -303,6 +304,7 @@ export async function savePushSubscription(
     try {
       const res = await fetch(`${url}/rest/v1/kata_push_subscriptions?on_conflict=endpoint`, {
         method: 'POST',
+        signal: AbortSignal.timeout(5000),
         headers: {
           ...headers,
           Prefer: 'resolution=merge-duplicates,return=representation',
@@ -377,6 +379,7 @@ export async function deleteSubscriptionByEndpoint(
       const encoded = encodeURIComponent(endpoint);
       const res = await fetch(`${url}/rest/v1/kata_push_subscriptions?endpoint=eq.${encoded}`, {
         method: 'DELETE',
+        signal: AbortSignal.timeout(5000),
         headers,
       });
       if (res.ok) deleted = true;
@@ -410,6 +413,7 @@ export async function listSubscriptionsForOwner(
         : `device_key=eq.${encodeURIComponent(owner.deviceKey || '')}`;
       const res = await fetch(`${url}/rest/v1/kata_push_subscriptions?select=*&${filter}`, {
         method: 'GET',
+        signal: AbortSignal.timeout(5000),
         headers,
       });
       if (res.ok) {
@@ -446,6 +450,7 @@ async function listAllSubscriptionsForCron(): Promise<StoredPushSubscription[]> 
       try {
         const res = await fetch(`${url}/rest/v1/kata_push_subscriptions?select=*`, {
           method: 'GET',
+          signal: AbortSignal.timeout(5000),
           headers,
         });
         if (res.ok) {
@@ -474,6 +479,7 @@ async function markSubscriptionReminded(endpoint: string, dateStr: string, times
         `${url}/rest/v1/kata_push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`,
         {
           method: 'PATCH',
+          signal: AbortSignal.timeout(5000),
           headers,
           body: JSON.stringify({
             last_reminded_date: dateStr,
@@ -540,7 +546,7 @@ export async function dispatchPushToTargets(
             keys: { p256dh: sub.p256dh, auth: sub.auth },
           },
           serialized,
-          { TTL: 86400 }
+          { TTL: 86400, timeout: 8000, urgency: 'high' }
         );
         sent += 1;
         results.push({
@@ -552,6 +558,7 @@ export async function dispatchPushToTargets(
       } catch (err: unknown) {
         const pushErr = err as { statusCode?: number; body?: string; message?: string };
         const statusCode = pushErr?.statusCode;
+        const rawBody = pushErr?.body ? ` - ${String(pushErr.body).slice(0, 140)}` : '';
 
         // Clean up stale / revoked endpoints automatically on 410 Gone or 404 Not Found
         if (statusCode === 410 || statusCode === 404) {
@@ -562,7 +569,7 @@ export async function dispatchPushToTargets(
             deviceLabel: sub.device_label,
             status: 'expired',
             statusCode,
-            error: 'Subscription expired and removed.',
+            error: `Subscription expired (${statusCode}) and removed. Re-enable notifications.`,
           });
         } else {
           failed += 1;
@@ -571,7 +578,7 @@ export async function dispatchPushToTargets(
             deviceLabel: sub.device_label,
             status: 'failed',
             statusCode,
-            error: pushErr?.message || 'Push delivery failed.',
+            error: `${statusCode ? `Push service ${statusCode}: ` : ''}${pushErr?.message || 'Push delivery failed.'}${rawBody}`,
           });
         }
       }
@@ -658,7 +665,7 @@ async function fetchUserKataState(userId: string | null): Promise<KataCloudState
       try {
         const res = await fetch(
           `${url}/rest/v1/kata_user_data?select=kata_data&user_id=eq.${encodeURIComponent(userId)}&limit=1`,
-          { method: 'GET', headers }
+          { method: 'GET', signal: AbortSignal.timeout(5000), headers }
         );
         if (res.ok) {
           const rows = (await res.json()) as Array<{ kata_data?: KataCloudState }>;

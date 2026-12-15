@@ -179,6 +179,20 @@ function diskStoragePlugin(): Plugin {
           authToken
         );
 
+        if (dispatch.sent === 0) {
+          const firstErr = dispatch.results.find((r) => r.error)?.error || 'Push delivery failed.';
+          const status = dispatch.pruned > 0 && dispatch.failed === 0 ? 410 : 502;
+          return sendJson(res, status, {
+            ok: false,
+            error: firstErr,
+            totalTargets: targets.length,
+            sent: dispatch.sent,
+            pruned: dispatch.pruned,
+            failed: dispatch.failed,
+            results: dispatch.results,
+          });
+        }
+
         return sendJson(res, 200, {
           ok: true,
           totalTargets: targets.length,
@@ -224,7 +238,7 @@ function diskStoragePlugin(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
+  const env = loadEnv(mode, __dirname, '');
   for (const [k, v] of Object.entries(env)) {
     if (process.env[k] === undefined) {
       process.env[k] = v;
@@ -232,6 +246,8 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    root: __dirname,
+    envDir: __dirname,
     base: '/',
     plugins: [react(), diskStoragePlugin()],
     server: {

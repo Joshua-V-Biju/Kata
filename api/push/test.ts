@@ -73,6 +73,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       authToken
     );
 
+    if (dispatch.sent === 0) {
+      const firstErr = dispatch.results.find((r) => r.error)?.error || 'Push delivery failed.';
+      const status = dispatch.pruned > 0 && dispatch.failed === 0 ? 410 : 502;
+      return res.status(status).json({
+        ok: false,
+        error: firstErr,
+        totalTargets: targets.length,
+        sent: dispatch.sent,
+        pruned: dispatch.pruned,
+        failed: dispatch.failed,
+        results: dispatch.results,
+      });
+    }
+
     return res.status(200).json({
       ok: true,
       totalTargets: targets.length,

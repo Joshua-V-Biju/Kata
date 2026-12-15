@@ -21,11 +21,50 @@ export interface SubscribeWebPushResult {
 
 export interface TestPushResult {
   ok: boolean;
+  status?: number;
   sent?: number;
   pruned?: number;
   failed?: number;
   totalTargets?: number;
   error?: string;
+}
+
+const REQUEST_TIMEOUT_MS = 10_000;
+
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number, fallbackValue: T): Promise<T> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const timer = window.setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        resolve(fallbackValue);
+      }
+    }, timeoutMs);
+
+    promise
+      .then((val) => {
+        if (!settled) {
+          settled = true;
+          window.clearTimeout(timer);
+          resolve(val);
+        }
+      })
+      .catch(() => {
+        if (!settled) {
+          settled = true;
+          window.clearTimeout(timer);
+          resolve(fallbackValue);
+        }
+      });
+  });
+}
+
+function uint8ArraysEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
 }
 
 /**
@@ -120,14 +159,20 @@ export function detectDeviceLabel(): string {
 }
 
 async function getAuthContext(): Promise<{ accessToken: string | null; userId: string | null }> {
+  const stored = getStoredAuthUser();
+  const fallback = {
+    accessToken: null,
+    userId: stored?.id || null,
+  };
+
   try {
     const supabase = getSupabase();
     if (supabase) {
-      const { data } = await supabase.auth.getSession();
-      if (data?.session) {
+      const sessionResult = await withTimeout(supabase.auth.getSession(), 2500, null);
+      if (sessionResult?.data?.session) {
         return {
-          accessToken: data.session.access_token || null,
-          userId: data.session.user?.id || null,
+          accessToken: sessionResult.data.session.access_token || null,
+          userId: sessionResult.data.session.user?.id || stored?.id || null,
         };
       }
     }
@@ -135,28 +180,28 @@ async function getAuthContext(): Promise<{ accessToken: string | null; userId: s
     // Fallback to cached auth user metadata
   }
 
-  const stored = getStoredAuthUser();
-  return {
-    accessToken: null,
-    userId: stored?.id || null,
-  };
+  return fallback;
 }
 
 async function getReadyServiceWorkerRegistration(): Promise<ServiceWorkerRegistration> {
-  const existing = await navigator.serviceWorker.getRegistration('/');
+  const existing = await withTimeout(navigator.serviceWorker.getRegistration('/'), 3000, undefined);
   if (!existing) {
     await navigator.serviceWorker.register('/sw.js', { scope: '/' });
   }
-  return navigator.serviceWorker.ready;
+  const ready = await withTimeout(navigator.serviceWorker.ready, 5000, existing ?? null);
+  if (!ready) {
+    throw new Error('Service Worker did not become ready in time. Reload the page and try again.');
+  }
+  return ready;
 }
 
 export async function getActivePushSubscription(): Promise<PushSubscription | null> {
   const diag = getWebPushDiagnostics();
   if (!diag.supported) return null;
   try {
-    const reg = await navigator.serviceWorker.getRegistration('/');
+    const reg = await withTimeout(navigator.serviceWorker.getRegistration('/'), 3000, undefined);
     if (!reg) return null;
-    return await reg.pushManager.getSubscription();
+    return await withTimeout(reg.pushManager.getSubscription(), 3000, null);
   } catch {
     return null;
   }
@@ -180,28 +225,52 @@ async function postSubscriptionToBackend(subscription: PushSubscription): Promis
     headers['Authorization'] = `Bearer ${accessToken}`;
   }
 
-  const res = await fetch('/api/push/subscribe', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      subscription: subscription.toJSON(),
-      deviceKey,
-      deviceLabel,
-      timezone,
-      userId,
-    }),
-  });
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-  const payload = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    return { ok: false, error: payload?.error || `Server returned ${res.status}` };
+  try {
+    const res = await fetch('/api/push/subscribe', {
+      method: 'POST',
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify({
+        subscription: subscription.toJSON(),
+        deviceKey,
+        deviceLabel,
+        timezone,
+        userId,
+      }),
+    });
+
+    const rawText = await res.text().catch(() => '');
+    let payload: Record<string, any> = {};
+    try {
+      payload = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      payload = {};
+    }
+
+    if (!res.ok) {
+      const detail = payload?.error || rawText.slice(0, 180) || res.statusText || 'Request failed';
+      return { ok: false, error: `HTTP ${res.status}: ${detail}` };
+    }
+
+    return {
+      ok: true,
+      deviceCount: payload.deviceCount,
+      storage: payload.storage,
+    };
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      return { ok: false, error: 'HTTP 408: Subscription request timed out after 10s.' };
+    }
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Failed to save push subscription.',
+    };
+  } finally {
+    window.clearTimeout(timeoutId);
   }
-
-  return {
-    ok: true,
-    deviceCount: payload.deviceCount,
-    storage: payload.storage,
-  };
 }
 
 /**
@@ -247,22 +316,20 @@ export async function enableWebPushNotifications(): Promise<SubscribeWebPushResu
     const applicationServerKey = urlBase64ToUint8Array(import.meta.env.VITE_VAPID_PUBLIC_KEY.trim());
 
     let subscription = await registration.pushManager.getSubscription();
+    if (subscription?.options?.applicationServerKey) {
+      const existingKey = new Uint8Array(subscription.options.applicationServerKey);
+      if (!uint8ArraysEqual(existingKey, applicationServerKey)) {
+        // Unsubscribe stale VAPID key subscription so push endpoints match the current server key
+        await subscription.unsubscribe().catch(() => undefined);
+        subscription = null;
+      }
+    }
+
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey,
       });
-    } else {
-      // Refresh subscription cleanly if VAPID key changed
-      try {
-        await postSubscriptionToBackend(subscription);
-      } catch {
-        await subscription.unsubscribe();
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey,
-        });
-      }
     }
 
     const saved = await postSubscriptionToBackend(subscription);
@@ -321,8 +388,12 @@ export async function disableWebPushNotifications(): Promise<{ ok: boolean; erro
 
 /**
  * Sends a test Web Push via the backend across all saved devices for the user.
+ * Enforces a 10-second AbortController timeout so callers never hang in "Sending...".
  */
 export async function sendTestPushNotification(): Promise<TestPushResult> {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   try {
     const { accessToken, userId } = await getAuthContext();
     const deviceKey = getOrCreateDeviceKey();
@@ -334,6 +405,7 @@ export async function sendTestPushNotification(): Promise<TestPushResult> {
     const res = await fetch('/api/push/test', {
       method: 'POST',
       headers,
+      signal: controller.signal,
       body: JSON.stringify({
         subscription: activeSub ? activeSub.toJSON() : undefined,
         deviceKey,
@@ -341,22 +413,62 @@ export async function sendTestPushNotification(): Promise<TestPushResult> {
       }),
     });
 
-    const payload = await res.json().catch(() => ({}));
+    const rawText = await res.text().catch(() => '');
+    let payload: Record<string, any> = {};
+    try {
+      payload = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      payload = {};
+    }
+
     if (!res.ok) {
-      return { ok: false, error: payload?.error || `Test push failed (${res.status}).` };
+      const detail = payload?.error || rawText.slice(0, 200) || res.statusText || 'Unknown error';
+      return {
+        ok: false,
+        status: res.status,
+        sent: payload?.sent,
+        pruned: payload?.pruned,
+        failed: payload?.failed,
+        error: `HTTP ${res.status}: ${detail}`,
+      };
+    }
+
+    if ((payload?.sent ?? 0) === 0 && ((payload?.failed ?? 0) > 0 || (payload?.pruned ?? 0) > 0)) {
+      const firstIssue = Array.isArray(payload.results)
+        ? payload.results.find((r: any) => r?.error)?.error
+        : undefined;
+      return {
+        ok: false,
+        status: res.status,
+        sent: payload.sent,
+        pruned: payload.pruned,
+        failed: payload.failed,
+        totalTargets: payload.totalTargets,
+        error: firstIssue || `HTTP ${res.status}: Delivery failed for ${payload.failed} device(s).`,
+      };
     }
 
     return {
       ok: true,
+      status: res.status,
       sent: payload.sent,
       pruned: payload.pruned,
       failed: payload.failed,
       totalTargets: payload.totalTargets,
     };
   } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      return {
+        ok: false,
+        status: 408,
+        error: 'HTTP 408 Timeout: /api/push/test took longer than 10s. Check your server logs or network.',
+      };
+    }
     return {
       ok: false,
       error: err instanceof Error ? err.message : 'Failed to send test push notification.',
     };
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 }

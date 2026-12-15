@@ -282,9 +282,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, currentMo
         setPushNotice(msg);
         addToast('Test Notification Sent', msg, 'success');
       } else {
-        setPushNotice(res.error || 'Failed to send test push.');
-        addToast('Test Push Failed', res.error || 'Enable notifications first.', 'badge');
+        const errMsg = res.error || (res.status ? `HTTP ${res.status}: Failed to send test push.` : 'Failed to send test push.');
+        setPushNotice(errMsg);
+        addToast('Test Push Failed', errMsg, 'badge');
       }
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : 'Unexpected error sending test notification.';
+      setPushNotice(errMsg);
+      addToast('Test Push Failed', errMsg, 'badge');
     } finally {
       setTestPushLoading(false);
     }

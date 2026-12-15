@@ -95,8 +95,18 @@ export const AfterCollegeReminderBar: React.FC<AfterCollegeReminderBarProps> = (
           'success'
         );
       } else {
-        addToast('Test Push Failed', res.error || 'Enable push alerts first.', 'badge');
+        addToast(
+          'Test Push Failed',
+          res.error || (res.status ? `HTTP ${res.status}: Failed to send test push.` : 'Enable push alerts first.'),
+          'badge'
+        );
       }
+    } catch (err: unknown) {
+      addToast(
+        'Test Push Failed',
+        err instanceof Error ? err.message : 'Unexpected error sending test push.',
+        'badge'
+      );
     } finally {
       setPushBusy(false);
     }
